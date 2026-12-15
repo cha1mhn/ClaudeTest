@@ -79,17 +79,12 @@ h2{font-size:13px;font-weight:400;color:var(--dim);margin:56px 0 2px;letter-spac
         opacity:0;transform:translateY(5px);transition:opacity .4s .1s,transform .4s .1s}
 .row.open .body p{opacity:1;transform:none}
 
-/* featured + education */
+/* education */
 .links{border-top:1px solid var(--line)}
-.links a,.links div{display:flex;gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line);
-                    transition:opacity .3s,transform .35s cubic-bezier(.22,1,.36,1)}
-.links a:hover{transform:translateX(4px)}
-.links.hovering a:not(:hover){opacity:.28}
+.links div{display:flex;gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
 .links .k{color:var(--ac2);font-size:13px;flex:none;width:68px}
 .links .t{flex:1;min-width:0}
 .links .d{color:var(--dim);font-size:15px;text-align:right;flex:none}
-.links .ar{margin-left:12px;color:var(--ac2);transition:transform .3s cubic-bezier(.22,1,.36,1)}
-.links a:hover .ar{transform:translate(4px,-4px)}
 
 footer{margin-top:64px;color:var(--dim);font-size:14px}
 footer a{color:var(--ac2);transition:opacity .25s}
@@ -98,11 +93,11 @@ footer a:hover{opacity:.7}
 @media(max-width:560px){
   main{padding:56px 0 64px}
   .lede{font-size:21px;max-width:none}
-  .hd,.links a,.links div{flex-wrap:wrap;gap:0 12px}
+  .hd,.links div{flex-wrap:wrap;gap:0 12px}
   .hd .yr,.links .k{width:100%;margin-bottom:2px}
   .hd .co,.links .t{flex:1 0 100%}
   .hd .rl,.links .d{width:auto;text-align:left;flex:0 1 auto;margin-top:1px}
-  .mk,.links .ar{margin-left:auto}
+  .mk{margin-left:auto}
   .body p{padding-left:0}
 }
 
@@ -137,9 +132,6 @@ footer a:hover{opacity:.7}
   <h2 class="fade" style="animation-delay:.3s">Work</h2>
   <div class="list fade" id="work" style="animation-delay:.34s"></div>
 
-  <h2>Featured</h2>
-  <div class="links" id="links"></div>
-
   <h2>Education</h2>
   <div class="links" id="edu"></div>
 
@@ -161,11 +153,6 @@ const WORK = [
     note:"Early days. Marketing first, then product." }
 ];
 
-const LINKS = [
-  { k:"Interview", t:"Unlocking the Power of RevOps", d:"Datazip",
-    h:"https://datazip.io/blog/unlocking-the-power-of-revops-an-insiders-perspective-with-chaitanya-mohan" }
-];
-
 const EDU = [
   { k:"MSc",  t:"Queen's University Belfast", d:"Distinction" },
   { k:"Exec", t:"POLIMI Graduate School of Management", d:"Leadership &amp; Strategy" },
@@ -183,12 +170,6 @@ document.getElementById('work').innerHTML = WORK.map(w => `
     </button>
     <div class="body"><p>${esc(w.note)}</p></div>
   </div>`).join('');
-
-document.getElementById('links').innerHTML = LINKS.map(l => `
-  <a href="${esc(l.h)}" target="_blank" rel="noopener" data-tick>
-    <span class="k">${esc(l.k)}</span><span class="t">${esc(l.t)}</span
-    ><span class="d">${esc(l.d)}</span><span class="ar">&#8599;</span>
-  </a>`).join('');
 
 document.getElementById('edu').innerHTML = EDU.map(e => `
   <div><span class="k">${esc(e.k)}</span><span class="t">${e.t}</span><span class="d">${e.d}</span></div>`).join('');
