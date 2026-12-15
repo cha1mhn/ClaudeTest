@@ -100,20 +100,62 @@ function guessLang(dir) {
   return top ? top[0] : null;
 }
 
-/** First non-heading, non-badge line of the directory's README, if any. */
+/**
+ * The README's opening paragraph, if there is one. A paragraph rather than a
+ * line, because READMEs are hard-wrapped and the first line is usually half a
+ * sentence.
+ */
 function readmeBlurb(dir) {
   for (const name of ['README.md', 'readme.md', 'Readme.md']) {
     const p = join(REPO, dir, name);
+    let text;
     try {
       if (!statSync(p).isFile()) continue;
-      for (const raw of readFileSync(p, 'utf8').split('\n')) {
-        const line = raw.trim();
-        if (!line || line.startsWith('#') || line.startsWith('![') || line.startsWith('[!')) continue;
-        return line.replace(/[*_`]/g, '');
+      text = readFileSync(p, 'utf8');
+    } catch { continue; }
+
+    const para = [];
+    for (const raw of text.split('\n')) {
+      const line = raw.trim();
+      const skippable = !line || line.startsWith('#') || line.startsWith('![')
+        || line.startsWith('[!') || line.startsWith('>') || line.startsWith('|')
+        || line.startsWith('```') || /^[-*+]\s/.test(line);
+
+      if (skippable) {
+        if (para.length) break;   /* the paragraph ended */
+        continue;                 /* not started yet */
       }
-    } catch { /* no readme here */ }
+      para.push(line);
+    }
+    if (para.length) return para.join(' ').replace(/[*_`]/g, '');
   }
   return null;
+}
+
+/* Words that a title-caser would otherwise mangle. */
+const CASING = {
+  revops: 'RevOps', api: 'API', cli: 'CLI', ui: 'UI', ai: 'AI', crm: 'CRM',
+  sdk: 'SDK', etl: 'ETL', saas: 'SaaS', gtm: 'GTM', kpi: 'KPI', sql: 'SQL',
+  hubspot: 'HubSpot', ios: 'iOS', mcp: 'MCP',
+};
+
+/** `forecast-variance-explainer` -> `Forecast Variance Explainer`. */
+function titleise(dir) {
+  return dir
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map(w => CASING[w.toLowerCase()] || w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
+}
+
+/** Trims a README line to one sentence that fits on a card. */
+function toDescription(blurb, limit = 180) {
+  if (!blurb) return null;
+  let text = blurb.replace(/\s+/g, ' ').trim();
+  if (text.length <= limit) return text;
+  const cut = text.slice(0, limit);
+  const stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+  return stop > 60 ? cut.slice(0, stop + 1) : `${cut.replace(/[\s,;:-]+$/, '')}...`;
 }
 
 /* ---- commands ---- */
@@ -130,6 +172,29 @@ function check() {
       hasReadme: readmeBlurb(d) !== null,
     }));
   process.stdout.write(JSON.stringify({ carded: [...carded], new: fresh }, null, 2) + '\n');
+}
+
+/**
+ * Adds every uncarded directory without being asked what to call it: the name
+ * comes from the directory, the description from the first prose line of its
+ * README. Used by the weekly workflow, which has no one to ask.
+ */
+function autoadd(args) {
+  const html = readIndex();
+  const carded = new Set(cardedDirs(html));
+  const fresh = topLevelDirs().filter(d => !carded.has(d));
+
+  const added = [];
+  for (const dir of fresh) {
+    const desc = toDescription(readmeBlurb(dir))
+      || 'No description yet. See the directory for what is there so far.';
+    const entry = { dir, name: titleise(dir), desc, lang: guessLang(dir) };
+    add({ ...entry, lang: entry.lang || undefined, quiet: true });
+    added.push({ ...entry, describedFromReadme: readmeBlurb(dir) !== null });
+  }
+
+  process.stdout.write(JSON.stringify({ added }, null, 2) + '\n');
+  if (args.failIfNone && !added.length) process.exit(3);
 }
 
 function add(args) {
@@ -164,7 +229,7 @@ function add(args) {
   html = html.slice(0, block.open) + '[' + joined + '\n]' + html.slice(block.close + 1);
 
   writeFileSync(INDEX, html);
-  process.stdout.write(`added ${dir} (${lang})\n`);
+  if (!args.quiet) process.stdout.write(`added ${dir} (${lang})\n`);
 }
 
 /* ---- entry ---- */
@@ -178,8 +243,9 @@ for (let i = 0; i < rest.length; i++) {
 try {
   if (cmd === 'check') check();
   else if (cmd === 'add') add(args);
+  else if (cmd === 'autoadd') autoadd(args);
   else {
-    process.stderr.write('usage: sync-projects.mjs check | add --dir D --name N --desc T [--lang L]\n');
+    process.stderr.write('usage: sync-projects.mjs check | autoadd | add --dir D --name N --desc T [--lang L]\n');
     process.exit(2);
   }
 } catch (e) {
