@@ -1,4 +1,4 @@
-# ClaudeTest
+# Experiments
 Claude Testing Environment - Connected to Claude Opus
 
 ## Projects
