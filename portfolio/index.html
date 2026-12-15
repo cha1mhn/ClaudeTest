@@ -209,7 +209,7 @@ footer a:hover{opacity:.7}
   <h2 class="fade" style="animation-delay:.3s">Work</h2>
   <div class="list fade" id="work" style="animation-delay:.34s"></div>
 
-  <h2>GitHub</h2>
+  <h2>Projects</h2>
   <div id="gh">
     <div class="gh-head">
       <span class="gh-count" id="ghCount">loading&hellip;</span>
@@ -287,6 +287,15 @@ document.getElementById('edu').innerHTML = EDU.map(e => `
    13-week window rather than GitHub's full year. Unauthenticated requests are
    capped at 60/hour per IP; on failure the section degrades to a note. */
 const GH_USER = 'cha1mhn';
+// after renaming the repo on GitHub, change this to 'experiments';
+// GitHub redirects the old name, so links keep working either way
+const GH_REPO = 'ClaudeTest';
+const PROJECTS = [
+  { name:'RevOps Forecasting Tool', dir:'revops-forecasting-tool', lang:'JavaScript',
+    desc:'Revenue forecasting that embeds into HubSpot as a CRM Card. Weighted pipeline, forecast categories, historical win-rate and trend-based methods.' },
+  { name:'This site', dir:'portfolio', lang:'HTML',
+    desc:'One HTML file, one photo, eight logos. No framework and no build step; the activity above is read live from the GitHub API.' }
+];
 const WEEKS = 13;
 const MONTHS = ['January','February','March','April','May','June',
                 'July','August','September','October','November','December'];
@@ -333,51 +342,34 @@ function drawHeatmap(days) {
     : 'GitHub unavailable';
 }
 
-function drawRepos(list) {
-  const el = document.getElementById('repos');
-  if (!list.length) { el.innerHTML = '<div class="gh-note">No public repositories yet.</div>'; return; }
-  el.innerHTML = list.map(r => {
-    const when = new Date(r.pushed_at);
-    const lang = r.language
-      ? `<span><i class="dot" style="background:${esc(LANG_COLOR[r.language] || '#8b949e')}"></i>${esc(r.language)}</span>`
-      : '';
-    const stars = r.stargazers_count ? `<span>&#9733; ${r.stargazers_count}</span>` : '';
-    return `<a class="repo" href="${esc(r.html_url)}" target="_blank" rel="noopener" data-tick>
-      <span class="ar">&#8599;</span><span class="rname">${esc(r.name)}</span>
-      ${r.description ? `<div class="rdesc">${esc(r.description)}</div>` : ''}
-      <div class="rmeta">${lang}${stars}<span>Updated ${MONTHS[when.getMonth()].slice(0, 3)} ${when.getFullYear()}</span></div>
-    </a>`;
-  }).join('');
+function drawProjects() {
+  document.getElementById('repos').innerHTML = PROJECTS.map(pr => `
+    <a class="repo" href="https://github.com/${GH_USER}/${GH_REPO}/tree/main/${esc(pr.dir)}"
+       target="_blank" rel="noopener" data-tick>
+      <span class="ar">&#8599;</span><span class="rname">${esc(pr.name)}</span>
+      <div class="rdesc">${esc(pr.desc)}</div>
+      <div class="rmeta"><span><i class="dot" style="background:${esc(LANG_COLOR[pr.lang] || '#8b949e')}"></i>${esc(pr.lang)}</span><span>${esc(pr.dir)}/</span></div>
+    </a>`).join('');
 }
 
 async function loadGitHub() {
-  const get = async path => {
-    const r = await fetch(`https://api.github.com/users/${GH_USER}/${path}`);
-    if (!r.ok) throw new Error(r.status);
-    return r.json();
-  };
   try {
-    const [events, repos] = await Promise.all([
-      get('events/public?per_page=100'),
-      get('repos?sort=pushed&per_page=100')
-    ]);
+    const r = await fetch(`https://api.github.com/users/${GH_USER}/events/public?per_page=100`);
+    if (!r.ok) throw new Error(r.status);
     const map = new Map();
-    for (const e of events) {
+    for (const e of await r.json()) {
       if (e.type !== 'PushEvent') continue;
       const k = dayKey(new Date(e.created_at));
       map.set(k, (map.get(k) || 0) + (e.payload && e.payload.size ? e.payload.size : 1));
     }
     drawHeatmap(map);
-    drawRepos(repos.filter(r => !r.fork && !r.archived).slice(0, 6));
   } catch (e) {
     drawHeatmap(null);
-    document.getElementById('repos').innerHTML =
-      `<div class="gh-note">Couldn't reach GitHub just now. <a href="https://github.com/${GH_USER}"
-       target="_blank" rel="noopener" style="color:var(--ac2)" data-tick>See the profile &#8599;</a></div>`;
   }
 }
 
 drawHeatmap(null);
+drawProjects();
 loadGitHub();
 
 /* ---- sound + haptics ---- */
