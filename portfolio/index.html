@@ -56,16 +56,27 @@ h2{font-size:13px;font-weight:400;color:var(--dim);margin:56px 0 2px;letter-spac
 /* work */
 .list{border-top:1px solid var(--line)}
 .row{border-bottom:1px solid var(--line)}
-.hd{display:flex;gap:16px;align-items:center;width:100%;padding:13px 0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;
-    transition:opacity .3s,transform .35s cubic-bezier(.22,1,.36,1)}
+.hd-wrap{display:flex;align-items:center;gap:14px;padding:13px 0;
+         transition:opacity .3s,transform .35s cubic-bezier(.22,1,.36,1)}
+.hd{display:flex;gap:16px;align-items:center;flex:1;min-width:0;padding:0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .hd .yr{color:var(--ac);font-size:13px;flex:none;width:68px;font-variant-numeric:tabular-nums;transition:letter-spacing .35s}
 .hd .co{flex:1;min-width:0;font-weight:500}
 .hd .rl{color:var(--dim);font-size:15px;flex:none;text-align:right;transition:color .25s}
-.row:hover .hd,.row.open .hd{transform:translateX(4px)}
+.row:hover .hd-wrap,.row.open .hd-wrap{transform:translateX(4px)}
 .row:hover .yr{letter-spacing:.04em}
 .row:hover .rl,.row.open .rl{color:var(--ink)}
-.list.hovering .row:not(:hover) .hd{opacity:.28}
-.hd:active{transform:translateX(4px) scale(.99)}
+.list.hovering .row:not(:hover) .hd-wrap{opacity:.28}
+.hd-wrap:active{transform:translateX(4px) scale(.995)}
+
+/* logo chips: one canvas size, white baked in so dark-on-white marks
+   survive the dark theme without inverting the brand colours */
+.logo{flex:none;width:68px;height:30px;border-radius:4px;overflow:hidden;display:block;
+      background:#fff;border:1px solid var(--line);
+      transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .25s}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.logo:hover{transform:translateY(-1px);border-color:var(--ac2)}
+:root[data-theme="dark"] .logo{opacity:.92}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .logo{opacity:.92} }
 
 .mk{position:relative;width:8px;height:8px;flex:none;margin-left:12px;transition:transform .4s cubic-bezier(.22,1,.36,1)}
 .mk::before,.mk::after{content:"";position:absolute;background:var(--ac);transition:transform .4s cubic-bezier(.22,1,.36,1)}
@@ -94,6 +105,7 @@ footer a:hover{opacity:.7}
   main{padding:56px 0 64px}
   .lede{font-size:21px;max-width:none}
   .hd,.links div{flex-wrap:wrap;gap:0 12px}
+  .hd-wrap{gap:12px}
   .hd .yr,.links .k{width:100%;margin-bottom:2px}
   .hd .co,.links .t{flex:1 0 100%}
   .hd .rl,.links .d{width:auto;text-align:left;flex:0 1 auto;margin-top:1px}
@@ -142,37 +154,50 @@ footer a:hover{opacity:.7}
 /* ---- content ---- */
 const WORK = [
   { yr:"Now",     co:"iplicit", rl:"Senior RevOps Analyst",
+    logo:"iplicit", url:"https://iplicit.com",
     note:"I own the GTM stack: HubSpot, Clay, Apollo, HockeyStack, Introw and Default, with Claude as the AI layer across them. MEDDICC qualification built into HubSpot with AI-notetaker flags so every AE works to one deal standard, a closed-lost intelligence programme, automatic full-or-influenced classification for ISV referral leads, and multi-touch attribution in HockeyStack. Plus a library of Claude apps wired into those tools." },
   { yr:"2024-25", co:"ProsperoHub", rl:"RevOps Consultant",
+    logo:"prosperohub", url:"https://prosperohub.com",
     note:"Client delivery for a HubSpot Elite Partner across the CMS, Sales, Marketing, Service and Operations Hubs. Strategy sessions through to implementation, training and adoption. Also ran internal platform onboarding and improved how clients get onboarded." },
   { yr:"2022-24", co:"Zeni", rl:"Senior RevOps Analyst",
+    logo:"zeni", url:"https://zeni.ai",
     note:"Sat across marketing, sales, CS, partnerships and implementation. Co-built the RevOps ticketing system and cleared 100+ tickets alongside two or three cross-team projects a quarter, ran an advanced HubSpot CRM with custom integrations, and owned the dashboards and month-end reporting the exec team ran on." },
   { yr:"2020-22", co:"DCKAP", rl:"PMM, Business Analyst",
+    logo:"dckap", url:"https://dckap.com",
     note:"Product marketing first: messaging, positioning, launch, and 4x the digital footprint in eight months. Then business analysis, joining storefronts like Magento and Shopify to ERPs including Epicor P21 and NetSuite, keeping data straight across 15+ platforms and leading eight people on a build that lifted operational efficiency 15%." },
   { yr:"2020",    co:"Finner", rl:"Associate PM",
+    logo:"finner", url:"https://in.linkedin.com/company/thefinner",
     note:"Early days. Marketing first, then product." }
 ];
 
 const EDU = [
-  { k:"MSc",  t:"Queen's University Belfast", d:"Distinction" },
-  { k:"Exec", t:"POLIMI Graduate School of Management", d:"Leadership &amp; Strategy" },
-  { k:"BA",   t:"University of Nottingham", d:"Politics &amp; IR" }
+  { k:"MSc",  t:"Queen's University Belfast", d:"Distinction", logo:"qub", url:"https://qub.ac.uk" },
+  { k:"Exec", t:"POLIMI Graduate School of Management", d:"Leadership &amp; Strategy", logo:"polimi", url:"https://gsom.polimi.it" },
+  { k:"BA",   t:"University of Nottingham", d:"Politics &amp; IR", logo:"nottingham", url:"https://nottingham.ac.uk" }
 ];
 
 /* ---- render ---- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+const chip = (o, label) => `<a class="logo" href="${esc(o.url)}" target="_blank" rel="noopener"
+  aria-label="${esc(label)} website" data-tick><img src="logos/${esc(o.logo)}.png"
+  alt="${esc(label)}" width="68" height="30" loading="lazy" /></a>`;
+
 document.getElementById('work').innerHTML = WORK.map(w => `
   <div class="row">
-    <button class="hd" aria-expanded="false">
-      <span class="yr">${esc(w.yr)}</span><span class="co">${esc(w.co)}</span
-      ><span class="rl">${esc(w.rl)}</span><span class="mk"></span>
-    </button>
+    <div class="hd-wrap">
+      ${chip(w, w.co)}
+      <button class="hd" aria-expanded="false">
+        <span class="yr">${esc(w.yr)}</span><span class="co">${esc(w.co)}</span
+        ><span class="rl">${esc(w.rl)}</span><span class="mk"></span>
+      </button>
+    </div>
     <div class="body"><p>${esc(w.note)}</p></div>
   </div>`).join('');
 
 document.getElementById('edu').innerHTML = EDU.map(e => `
-  <div><span class="k">${esc(e.k)}</span><span class="t">${e.t}</span><span class="d">${e.d}</span></div>`).join('');
+  <div>${chip(e, e.t)}<span class="k">${esc(e.k)}</span
+  ><span class="t">${e.t}</span><span class="d">${e.d}</span></div>`).join('');
 
 /* ---- sound + haptics ---- */
 let soundOn = true;
@@ -216,12 +241,17 @@ const fx = {
 };
 
 /* ---- interactions ---- */
-document.querySelectorAll('.list, .links').forEach(l => {
-  l.addEventListener('pointerenter', () => l.classList.add('hovering'));
-  l.addEventListener('pointerleave', () => l.classList.remove('hovering'));
-});
+// Hover-dim only where there is a real pointer. On touch, pointerenter fires
+// on tap and pointerleave never does, which would leave every other row at 28%.
+if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  document.querySelectorAll('.list, .links').forEach(l => {
+    l.addEventListener('pointerenter', () => l.classList.add('hovering'));
+    l.addEventListener('pointerleave', () => l.classList.remove('hovering'));
+  });
+}
 
 document.getElementById('work').addEventListener('click', e => {
+  if (e.target.closest('.logo')) return;   // logo is a link, not a toggle
   const row = e.target.closest('.row');
   if (!row) return;
   const body = row.querySelector('.body'), wasOpen = row.classList.contains('open');

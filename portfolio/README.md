@@ -19,6 +19,37 @@ partner count and influenced pipeline, Claude app library size and users. Add
 them to the iplicit note in `WORK` when known. Rough numbers beat none.
 
 
+## Logos
+
+`logos/*.png`, one per organisation, all on an identical 136x60 canvas shown at
+68x30. White is **baked into the image**, not applied by CSS, because four of the
+marks (POLIMI, DCKAP, ProsperoHub, iplicit) are dark-on-white and would vanish on
+the dark theme. Inverting them was not an option: it turns DCKAP's orange rhino
+blue.
+
+Two treatments went into making one canvas work:
+
+- Full-bleed colour tiles (QUB, Nottingham, Finner, Zeni) are **not** trimmed, so
+  they keep their square and sit centred.
+- Wordmarks on white (POLIMI, DCKAP, ProsperoHub, iplicit) are trimmed first, so
+  they fill the canvas width instead of floating in their own margins.
+
+To regenerate from a new source file, pick the matching line:
+
+```sh
+# colour tile
+convert src.png -background white -alpha remove -alpha off \
+  -resize 60x60 -gravity center -extent 136x60 -strip logos/name.png
+# wordmark on white
+convert src.png -background white -alpha remove -alpha off \
+  -fuzz 3% -trim +repage -resize 126x50 \
+  -gravity center -extent 136x60 -strip logos/name.png
+```
+
+Each chip is a link to that organisation's site. The work rows expand on click,
+so the click handler ignores anything inside `.logo`; the chip sits outside the
+`<button>` because a button cannot legally contain a link.
+
 ## Colour
 
 Two custom properties set per theme: `--ac` rust and `--ac2` teal, opposite each
