@@ -92,79 +92,29 @@ h2{font-size:13px;font-weight:400;color:var(--dim);margin:56px 0 2px;letter-spac
 .row.open .body-in{opacity:1;transform:none}
 .body-in p{color:var(--dim);font-size:15px;line-height:1.55;margin:0;max-width:56ch}
 
-/* github: contribution heatmap + repo rows, fetched live from the public API.
-   Weeks run as columns and days as rows, the way GitHub draws it. */
-.gh-head{display:flex;align-items:center;gap:12px;padding:14px 0 10px;flex-wrap:wrap}
-.gh-count{color:var(--dim);font-size:13px}
-.gh-count b{color:var(--ac);font-weight:500}
-.gh-legend{margin-left:auto;display:flex;align-items:center;gap:3px;color:var(--dim);font-size:11px}
-.gh-legend i{width:10px;height:10px;border-radius:2px;background:var(--line);display:block}
-.gh-legend i:first-of-type{margin-left:4px}
-.gh-legend i:last-of-type{margin-right:4px}
-
-.cal{padding-bottom:22px;overflow-x:auto;scrollbar-width:none}
-.cal::-webkit-scrollbar{display:none}
-/* columns pinned to 11px so the labels track the cells below; auto columns
-   would stretch to fit "Sep" and drag everything right */
-.cal-months{display:grid;grid-auto-flow:column;grid-auto-columns:11px;gap:3px;
-            margin-left:28px;margin-bottom:4px;font-size:10.5px;color:var(--dim)}
-.cal-months span{white-space:nowrap;overflow:visible}
-.cal-body{display:flex;gap:5px}
-.cal-days{display:grid;grid-template-rows:repeat(7,11px);gap:3px;width:23px;
-          font-size:9.5px;color:var(--dim);line-height:11px}
-.cal-days span:nth-child(1){grid-row:1}   /* row 1 is Monday */
-.cal-days span:nth-child(2){grid-row:3}
-.cal-days span:nth-child(3){grid-row:5}
-.grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);gap:3px}
-.cell{width:11px;height:11px;border-radius:2px;background:var(--line);position:relative;
-      transition:transform .18s cubic-bezier(.22,1,.36,1),background .25s}
-.cell.future{background:none}
-/* ramp mixes with the page, not the border grey, so it stays clean in both themes */
-.cell.lv1,.gh-legend i.lv1{background:color-mix(in srgb,var(--ac) 34%,var(--bg))}
-.cell.lv2,.gh-legend i.lv2{background:color-mix(in srgb,var(--ac) 66%,var(--bg))}
-.cell.lv3,.gh-legend i.lv3{background:var(--ac)}
-.cell.on:hover{transform:scale(1.6)}
-.cell.today{outline:1px solid var(--ac2);outline-offset:1px}
-/* Tooltips only where a pointer can hover. A nowrap absolutely-positioned
-   pseudo-element still counts toward document scrollWidth even at opacity 0,
-   which put 400px of horizontal overflow on phones. */
-@media (hover:hover) and (pointer:fine){
-  .cell.on::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 7px);
-               transform:translateX(-50%) translateY(3px);white-space:nowrap;
-               background:var(--ink);color:var(--bg);font-size:11.5px;padding:4px 8px;border-radius:5px;
-               opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:5}
-  .cell.on:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}
-}
-
-/* repo rows, shaped like GitHub's: name, description, language dot and stars */
+/* projects: the repo, then what lives inside it */
 #repos{border-top:1px solid var(--line)}
-/* the repo, then its projects nested beneath it */
 .repo-head{display:flex;align-items:center;padding:14px 0 12px;color:var(--ac2);font-weight:500;
            transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .repo-head:hover{transform:translateX(4px)}
-.repo-head .ar{margin-left:10px;float:none}
+.repo-head .ar{margin-left:10px}
 .proj-list{margin-left:2px;padding-left:20px;border-left:1px solid var(--line)}
-.proj-list .repo:last-child{border-bottom:0;padding-bottom:6px}
 .repo{display:block;padding:14px 0;border-bottom:1px solid var(--line);
       transition:opacity .3s,transform .35s cubic-bezier(.22,1,.36,1)}
 .repo:hover{transform:translateX(4px)}
 #repos.hovering .repo:not(:hover){opacity:.28}
+.proj-list .repo:last-child{border-bottom:0;padding-bottom:6px}
 .repo .rname{color:var(--ac2);font-weight:500}
-.repo .ar{color:var(--ac2);float:right;transition:transform .3s cubic-bezier(.22,1,.36,1)}
-.repo:hover .ar{transform:translate(4px,-4px)}
+.repo .ar,.repo-head .ar{color:var(--ac2);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.repo .ar{float:right}
+.repo:hover .ar,.repo-head:hover .ar{transform:translate(4px,-4px)}
 .repo .rdesc{color:var(--dim);font-size:14px;margin-top:4px;max-width:58ch}
 .repo .rmeta{display:flex;gap:15px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--dim)}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:-1px}
-.gh-note{color:var(--dim);font-size:13px;padding:14px 0 18px}
 
-/* education + repos */
+/* education */
 .links{border-top:1px solid var(--line)}
-.links div,.links a{display:flex;gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
-.links a{transition:opacity .3s,transform .35s cubic-bezier(.22,1,.36,1)}
-.links a:hover{transform:translateX(4px)}
-.links.hovering a:not(:hover){opacity:.28}
-.links .ar{margin-left:12px;color:var(--ac2);transition:transform .3s cubic-bezier(.22,1,.36,1)}
-.links a:hover .ar{transform:translate(4px,-4px)}
+.links div{display:flex;gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
 .links .k{color:var(--ac2);font-size:13px;flex:none;width:68px}
 .links .t{flex:1;min-width:0}
 .links .d{color:var(--dim);font-size:15px;text-align:right;flex:none}
@@ -176,12 +126,12 @@ footer a:hover{opacity:.7}
 @media(max-width:560px){
   main{padding:56px 0 64px}
   .lede{font-size:21px;max-width:none}
-  .hd,.links div,.links a{flex-wrap:wrap;gap:0 12px}
+  .hd,.links div{flex-wrap:wrap;gap:0 12px}
   .hd-wrap{gap:12px}
   .hd .yr,.links .k{width:100%;margin-bottom:2px}
   .hd .co,.links .t{flex:1 0 100%}
   .hd .rl,.links .d{width:auto;text-align:left;flex:0 1 auto;margin-top:1px}
-  .mk,.links .ar{margin-left:auto}
+  .mk{margin-left:auto}
   .body-in{padding-left:0}
 }
 
@@ -217,20 +167,7 @@ footer a:hover{opacity:.7}
   <div class="list fade" id="work" style="animation-delay:.34s"></div>
 
   <h2>Projects</h2>
-  <div id="gh">
-    <div class="gh-head">
-      <span class="gh-count" id="ghCount">loading&hellip;</span>
-      <span class="gh-legend">Less<i></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i>More</span>
-    </div>
-    <div class="cal">
-      <div class="cal-months" id="ghMonths"></div>
-      <div class="cal-body">
-        <div class="cal-days"><span>Mon</span><span>Wed</span><span>Fri</span></div>
-        <div class="grid" id="ghGrid" role="img" aria-label="Commit activity over the last 13 weeks"></div>
-      </div>
-    </div>
-    <div id="repos"></div>
-  </div>
+  <div id="repos"></div>
 
   <h2>Education</h2>
   <div class="links" id="edu"></div>
@@ -258,6 +195,16 @@ const WORK = [
     note:"Early days. Marketing first, then product." }
 ];
 
+const GH_USER = 'cha1mhn';
+const GH_REPO = 'Experiments';
+const LANG_COLOR = { JavaScript:'#f1e05a', HTML:'#e34c26' };
+const PROJECTS = [
+  { name:'RevOps Forecasting Tool', dir:'revops-forecasting-tool', lang:'JavaScript',
+    desc:'Revenue forecasting that embeds into HubSpot as a CRM Card. Weighted pipeline, forecast categories, historical win-rate and trend-based methods.' },
+  { name:'This site', dir:'portfolio', lang:'HTML',
+    desc:'One HTML file, one photo, eight logos. No framework and no build step.' }
+];
+
 const EDU = [
   { k:"MSc",  t:"Queen's University Belfast", d:"Distinction", logo:"qub", url:"https://qub.ac.uk" },
   { k:"Exec", t:"POLIMI Graduate School of Management", d:"Leadership &amp; Strategy", logo:"polimi", url:"https://gsom.polimi.it" },
@@ -283,102 +230,20 @@ document.getElementById('work').innerHTML = WORK.map(w => `
     <div class="body"><div class="body-in"><p>${esc(w.note)}</p></div></div>
   </div>`).join('');
 
+const repoUrl = `https://github.com/${GH_USER}/${GH_REPO}`;
+document.getElementById('repos').innerHTML =
+  `<a class="repo-head" href="${repoUrl}" target="_blank" rel="noopener" data-tick>${esc(GH_REPO)}<span class="ar">&#8599;</span></a>
+   <div class="proj-list">` +
+  PROJECTS.map(pr => `
+    <a class="repo" href="${repoUrl}/tree/main/${esc(pr.dir)}" target="_blank" rel="noopener" data-tick>
+      <span class="ar">&#8599;</span><span class="rname">${esc(pr.name)}</span>
+      <div class="rdesc">${esc(pr.desc)}</div>
+      <div class="rmeta"><span><i class="dot" style="background:${esc(LANG_COLOR[pr.lang])}"></i>${esc(pr.lang)}</span><span>${esc(pr.dir)}/</span></div>
+    </a>`).join('') + `</div>`;
+
 document.getElementById('edu').innerHTML = EDU.map(e => `
   <div>${chip(e, e.t)}<span class="k">${esc(e.k)}</span
   ><span class="t">${e.t}</span><span class="d">${e.d}</span></div>`).join('');
-
-/* ---- github ----
-   Fetched live in the visitor's browser from GitHub's public REST API, which
-   sends Access-Control-Allow-Origin:*, so no key and no build step. The events
-   endpoint only covers roughly the last 90 days, which is why the heatmap is a
-   13-week window rather than GitHub's full year. Unauthenticated requests are
-   capped at 60/hour per IP; on failure the section degrades to a note. */
-const GH_USER = 'cha1mhn';
-const GH_REPO = 'Experiments';
-const PROJECTS = [
-  { name:'RevOps Forecasting Tool', dir:'revops-forecasting-tool', lang:'JavaScript',
-    desc:'Revenue forecasting that embeds into HubSpot as a CRM Card. Weighted pipeline, forecast categories, historical win-rate and trend-based methods.' },
-  { name:'This site', dir:'portfolio', lang:'HTML',
-    desc:'One HTML file, one photo, eight logos. No framework and no build step; the activity above is read live from the GitHub API.' }
-];
-const WEEKS = 13;
-const MONTHS = ['January','February','March','April','May','June',
-                'July','August','September','October','November','December'];
-const LANG_COLOR = {
-  JavaScript:'#f1e05a', TypeScript:'#3178c6', HTML:'#e34c26', CSS:'#563d7c',
-  Python:'#3572A5', Shell:'#89e051', Ruby:'#701516', Go:'#00ADD8', Rust:'#dea584',
-  Java:'#b07219', PHP:'#4F5D95', 'C++':'#f34b7d', C:'#555555', Swift:'#F05138',
-  Kotlin:'#A97BFF', Vue:'#41b883', SCSS:'#c6538c', 'Jupyter Notebook':'#DA5B0B'
-};
-
-const pad2 = n => String(n).padStart(2, '0');
-const dayKey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-
-function drawHeatmap(days) {
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const end = new Date(today);                       // forward to this week's Sunday
-  end.setDate(end.getDate() + (6 - ((end.getDay() + 6) % 7)));
-  const start = new Date(end);
-  start.setDate(start.getDate() - (WEEKS * 7 - 1));  // Monday, 13 weeks back
-
-  const todayK = dayKey(today);
-  let cells = '', labels = '', prevMonth = -1, monthCount = 0, total = 0;
-
-  for (let w = 0; w < WEEKS; w++) {
-    const wk = new Date(start); wk.setDate(start.getDate() + w * 7);
-    labels += `<span>${wk.getMonth() !== prevMonth ? MONTHS[wk.getMonth()].slice(0, 3) : ''}</span>`;
-    prevMonth = wk.getMonth();
-    for (let d = 0; d < 7; d++) {
-      const day = new Date(wk); day.setDate(wk.getDate() + d);
-      if (day > today) { cells += '<span class="cell future"></span>'; continue; }
-      const k = dayKey(day);
-      const n = days ? (days.get(k) || 0) : 0;
-      if (n) { total++; if (day.getMonth() === today.getMonth() && day.getFullYear() === today.getFullYear()) monthCount++; }
-      const lv = !n ? '' : n <= 2 ? ' lv1' : n <= 5 ? ' lv2' : ' lv3';
-      const tip = `${n || 'No'} commit${n === 1 ? '' : 's'} · ${day.getDate()} ${MONTHS[day.getMonth()].slice(0, 3)}`;
-      cells += `<span class="cell${lv}${days ? ' on' : ''}${k === todayK ? ' today' : ''}" data-tip="${tip}"></span>`;
-    }
-  }
-  document.getElementById('ghMonths').innerHTML = labels;
-  document.getElementById('ghGrid').innerHTML = cells;
-  document.getElementById('ghCount').innerHTML = days
-    ? `<b>${monthCount}</b> day${monthCount === 1 ? '' : 's'} coding in ${MONTHS[today.getMonth()]}` +
-      `<span style="opacity:.75"> · ${total} in the last 13 weeks</span>`
-    : 'GitHub unavailable';
-}
-
-function drawProjects() {
-  const repo = `https://github.com/${GH_USER}/${GH_REPO}`;
-  document.getElementById('repos').innerHTML =
-    `<a class="repo-head" href="${repo}" target="_blank" rel="noopener" data-tick>${esc(GH_REPO)}<span class="ar">&#8599;</span></a>
-     <div class="proj-list">` +
-    PROJECTS.map(pr => `
-      <a class="repo" href="${repo}/tree/main/${esc(pr.dir)}" target="_blank" rel="noopener" data-tick>
-        <span class="ar">&#8599;</span><span class="rname">${esc(pr.name)}</span>
-        <div class="rdesc">${esc(pr.desc)}</div>
-        <div class="rmeta"><span><i class="dot" style="background:${esc(LANG_COLOR[pr.lang] || '#8b949e')}"></i>${esc(pr.lang)}</span><span>${esc(pr.dir)}/</span></div>
-      </a>`).join('') + `</div>`;
-}
-
-async function loadGitHub() {
-  try {
-    const r = await fetch(`https://api.github.com/users/${GH_USER}/events/public?per_page=100`);
-    if (!r.ok) throw new Error(r.status);
-    const map = new Map();
-    for (const e of await r.json()) {
-      if (e.type !== 'PushEvent') continue;
-      const k = dayKey(new Date(e.created_at));
-      map.set(k, (map.get(k) || 0) + (e.payload && e.payload.size ? e.payload.size : 1));
-    }
-    drawHeatmap(map);
-  } catch (e) {
-    drawHeatmap(null);
-  }
-}
-
-drawHeatmap(null);
-drawProjects();
-loadGitHub();
 
 /* ---- sound + haptics ---- */
 let soundOn = true;
@@ -425,7 +290,7 @@ const fx = {
 // Hover-dim only where there is a real pointer. On touch, pointerenter fires
 // on tap and pointerleave never does, which would leave every other row at 28%.
 if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
-  document.querySelectorAll('.list, .links').forEach(l => {
+  document.querySelectorAll('.list, .links, #repos').forEach(l => {
     l.addEventListener('pointerenter', () => l.classList.add('hovering'));
     l.addEventListener('pointerleave', () => l.classList.remove('hovering'));
   });
