@@ -138,6 +138,13 @@ h2{font-size:13px;font-weight:400;color:var(--dim);margin:56px 0 2px;letter-spac
 
 /* repo rows, shaped like GitHub's: name, description, language dot and stars */
 #repos{border-top:1px solid var(--line)}
+/* the repo, then its projects nested beneath it */
+.repo-head{display:flex;align-items:center;padding:14px 0 12px;color:var(--ac2);font-weight:500;
+           transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.repo-head:hover{transform:translateX(4px)}
+.repo-head .ar{margin-left:10px;float:none}
+.proj-list{margin-left:2px;padding-left:20px;border-left:1px solid var(--line)}
+.proj-list .repo:last-child{border-bottom:0;padding-bottom:6px}
 .repo{display:block;padding:14px 0;border-bottom:1px solid var(--line);
       transition:opacity .3s,transform .35s cubic-bezier(.22,1,.36,1)}
 .repo:hover{transform:translateX(4px)}
@@ -287,9 +294,7 @@ document.getElementById('edu').innerHTML = EDU.map(e => `
    13-week window rather than GitHub's full year. Unauthenticated requests are
    capped at 60/hour per IP; on failure the section degrades to a note. */
 const GH_USER = 'cha1mhn';
-// after renaming the repo on GitHub, change this to 'experiments';
-// GitHub redirects the old name, so links keep working either way
-const GH_REPO = 'ClaudeTest';
+const GH_REPO = 'Experiments';
 const PROJECTS = [
   { name:'RevOps Forecasting Tool', dir:'revops-forecasting-tool', lang:'JavaScript',
     desc:'Revenue forecasting that embeds into HubSpot as a CRM Card. Weighted pipeline, forecast categories, historical win-rate and trend-based methods.' },
@@ -343,13 +348,16 @@ function drawHeatmap(days) {
 }
 
 function drawProjects() {
-  document.getElementById('repos').innerHTML = PROJECTS.map(pr => `
-    <a class="repo" href="https://github.com/${GH_USER}/${GH_REPO}/tree/main/${esc(pr.dir)}"
-       target="_blank" rel="noopener" data-tick>
-      <span class="ar">&#8599;</span><span class="rname">${esc(pr.name)}</span>
-      <div class="rdesc">${esc(pr.desc)}</div>
-      <div class="rmeta"><span><i class="dot" style="background:${esc(LANG_COLOR[pr.lang] || '#8b949e')}"></i>${esc(pr.lang)}</span><span>${esc(pr.dir)}/</span></div>
-    </a>`).join('');
+  const repo = `https://github.com/${GH_USER}/${GH_REPO}`;
+  document.getElementById('repos').innerHTML =
+    `<a class="repo-head" href="${repo}" target="_blank" rel="noopener" data-tick>${esc(GH_REPO)}<span class="ar">&#8599;</span></a>
+     <div class="proj-list">` +
+    PROJECTS.map(pr => `
+      <a class="repo" href="${repo}/tree/main/${esc(pr.dir)}" target="_blank" rel="noopener" data-tick>
+        <span class="ar">&#8599;</span><span class="rname">${esc(pr.name)}</span>
+        <div class="rdesc">${esc(pr.desc)}</div>
+        <div class="rmeta"><span><i class="dot" style="background:${esc(LANG_COLOR[pr.lang] || '#8b949e')}"></i>${esc(pr.lang)}</span><span>${esc(pr.dir)}/</span></div>
+      </a>`).join('') + `</div>`;
 }
 
 async function loadGitHub() {
