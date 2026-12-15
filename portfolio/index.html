@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chai</title>
+<meta name="description" content="Chai. Revenue operations. London." />
+<meta name="theme-color" content="#FFFFFF" />
+<link rel="icon" href="chai.webp" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* rust and teal sit opposite each other on the wheel: rust carries the work,
+   teal carries everything you can click through to. */
+:root{ --bg:#FFFFFF; --ink:#101012; --dim:#87878E; --line:#EAEAE6; --ac:#B8461F; --ac2:#12707E; }
+:root[data-theme="dark"]{ --bg:#0C0C0D; --ink:#ECECEA; --dim:#7A7A82; --line:#222225; --ac:#F08A5D; --ac2:#5CC2CE; }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){ --bg:#0C0C0D; --ink:#ECECEA; --dim:#7A7A82; --line:#222225; --ac:#F08A5D; --ac2:#5CC2CE; } }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+
+*{box-sizing:border-box;margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:400 16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;
+  -webkit-font-smoothing:antialiased; letter-spacing:-.011em;
+  padding:0 24px; overflow-x:hidden;
+  transition:background .45s ease,color .45s ease;
+}
+main{max-width:600px;margin:0 auto;padding:84px 0 72px}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--ac);color:#fff}
+
+/* header */
+.top{display:flex;align-items:center;gap:12px;margin-bottom:64px}
+.top img{width:40px;height:40px;border-radius:50%;display:block;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.top img:hover{transform:scale(1.08) rotate(-3deg)}
+.top .nm{font-weight:500}
+.top nav{margin-left:auto;display:flex;align-items:center;gap:16px}
+.top nav a,.top button{position:relative;color:var(--dim);font:inherit;font-size:14px;background:none;border:0;padding:0;cursor:pointer;transition:color .25s,transform .35s}
+.top nav a::after{content:"";position:absolute;left:0;right:100%;bottom:-3px;height:1px;background:var(--ac2);transition:right .3s cubic-bezier(.22,1,.36,1)}
+.top nav a:hover{color:var(--ac2)}
+.top nav a:hover::after{right:0}
+.top button:hover{color:var(--ac2)}
+#snd.on{color:var(--ac2)}
+#theme{transition:transform .5s cubic-bezier(.22,1,.36,1),color .25s}
+#theme.spin{transform:rotate(180deg)}
+
+/* intro */
+.lede{font-size:23px;line-height:1.32;letter-spacing:-.024em;margin-bottom:16px;max-width:31ch}
+.lede span{color:var(--dim)}
+.now{color:var(--dim);font-size:16px;max-width:50ch}
+.now b{font-weight:500;color:var(--ac)}
+
+h2{font-size:13px;font-weight:400;color:var(--dim);margin:56px 0 2px;letter-spacing:.01em}
+
+/* work */
+.list{border-top:1px solid var(--line)}
+.row{border-bottom:1px solid var(--line)}
+.hd{display:flex;gap:16px;align-items:center;width:100%;padding:13px 0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;
+    transition:opacity .3s,transform .35s cubic-bezier(.22,1,.36,1)}
+.hd .yr{color:var(--ac);font-size:13px;flex:none;width:68px;font-variant-numeric:tabular-nums;transition:letter-spacing .35s}
+.hd .co{flex:1;min-width:0;font-weight:500}
+.hd .rl{color:var(--dim);font-size:15px;flex:none;text-align:right;transition:color .25s}
+.row:hover .hd,.row.open .hd{transform:translateX(4px)}
+.row:hover .yr{letter-spacing:.04em}
+.row:hover .rl,.row.open .rl{color:var(--ink)}
+.list.hovering .row:not(:hover) .hd{opacity:.28}
+.hd:active{transform:translateX(4px) scale(.99)}
+
+.mk{position:relative;width:8px;height:8px;flex:none;margin-left:12px;transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.mk::before,.mk::after{content:"";position:absolute;background:var(--ac);transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.mk::before{left:0;right:0;top:3.5px;height:1.5px}
+.mk::after{top:0;bottom:0;left:3.5px;width:1.5px}
+.row.open .mk{transform:rotate(180deg)}
+.row.open .mk::after{transform:scaleY(0)}
+
+.body{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.4,0,.2,1)}
+.body p{color:var(--dim);font-size:15px;line-height:1.55;padding:0 0 15px 84px;max-width:56ch;
+        opacity:0;transform:translateY(5px);transition:opacity .4s .1s,transform .4s .1s}
+.row.open .body p{opacity:1;transform:none}
+
+/* education */
+.links{border-top:1px solid var(--line)}
+.links div{display:flex;gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
+.links .k{color:var(--ac2);font-size:13px;flex:none;width:68px}
+.links .t{flex:1;min-width:0}
+.links .d{color:var(--dim);font-size:15px;text-align:right;flex:none}
+
+footer{margin-top:64px;color:var(--dim);font-size:14px}
+footer a{color:var(--ac2);transition:opacity .25s}
+footer a:hover{opacity:.7}
+
+@media(max-width:560px){
+  main{padding:56px 0 64px}
+  .lede{font-size:21px;max-width:none}
+  .hd,.links div{flex-wrap:wrap;gap:0 12px}
+  .hd .yr,.links .k{width:100%;margin-bottom:2px}
+  .hd .co,.links .t{flex:1 0 100%}
+  .hd .rl,.links .d{width:auto;text-align:left;flex:0 1 auto;margin-top:1px}
+  .mk{margin-left:auto}
+  .body p{padding-left:0}
+}
+
+.fade{opacity:0;transform:translateY(8px);animation:up .7s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<main>
+
+  <div class="top fade" style="animation-delay:.05s">
+    <img src="chai.webp" alt="Chai" width="40" height="40" />
+    <span class="nm">Chai</span>
+    <nav>
+      <a href="https://www.linkedin.com/in/chaitanyamohan/" target="_blank" rel="noopener" data-tick>LinkedIn</a>
+      <button id="snd" class="on" aria-label="Toggle sound" aria-pressed="true">&#9834;</button>
+      <button id="theme" aria-label="Toggle theme">&#9680;</button>
+    </nav>
+  </div>
+
+  <p class="lede fade" style="animation-delay:.14s">
+    I build the systems sales, marketing and partner teams run on.
+    <span>HubSpot architecture, data, routing, attribution, and an AI layer
+    over the top.</span>
+  </p>
+
+  <p class="now fade" style="animation-delay:.22s">
+    Senior Revenue Operations Analyst at <b>iplicit</b> in London.
+    HubSpot at the centre, Claude across everything that touches it.
+  </p>
+
+  <h2 class="fade" style="animation-delay:.3s">Work</h2>
+  <div class="list fade" id="work" style="animation-delay:.34s"></div>
+
+  <h2>Education</h2>
+  <div class="links" id="edu"></div>
+
+  <footer>London. <a href="https://www.linkedin.com/in/chaitanyamohan/" target="_blank" rel="noopener" data-tick>Say hello</a>.</footer>
+</main>
+
+<script>
+/* ---- content ---- */
+const WORK = [
+  { yr:"Now",     co:"iplicit", rl:"Senior RevOps Analyst",
+    note:"I own the GTM stack: HubSpot, Clay, Apollo, HockeyStack, Introw and Default, with Claude as the AI layer across them. MEDDICC qualification built into HubSpot with AI-notetaker flags so every AE works to one deal standard, a closed-lost intelligence programme, automatic full-or-influenced classification for ISV referral leads, and multi-touch attribution in HockeyStack. Plus a library of Claude apps wired into those tools." },
+  { yr:"2024-25", co:"ProsperoHub", rl:"RevOps Consultant",
+    note:"Client delivery for a HubSpot Elite Partner across the CMS, Sales, Marketing, Service and Operations Hubs. Strategy sessions through to implementation, training and adoption. Also ran internal platform onboarding and improved how clients get onboarded." },
+  { yr:"2022-24", co:"Zeni", rl:"Senior RevOps Analyst",
+    note:"Sat across marketing, sales, CS, partnerships and implementation. Co-built the RevOps ticketing system and cleared 100+ tickets alongside two or three cross-team projects a quarter, ran an advanced HubSpot CRM with custom integrations, and owned the dashboards and month-end reporting the exec team ran on." },
+  { yr:"2020-22", co:"DCKAP", rl:"PMM, Business Analyst",
+    note:"Product marketing first: messaging, positioning, launch, and 4x the digital footprint in eight months. Then business analysis, joining storefronts like Magento and Shopify to ERPs including Epicor P21 and NetSuite, keeping data straight across 15+ platforms and leading eight people on a build that lifted operational efficiency 15%." },
+  { yr:"2020",    co:"Finner", rl:"Associate PM",
+    note:"Early days. Marketing first, then product." }
+];
+
+const EDU = [
+  { k:"MSc",  t:"Queen's University Belfast", d:"Distinction" },
+  { k:"Exec", t:"POLIMI Graduate School of Management", d:"Leadership &amp; Strategy" },
+  { k:"BA",   t:"University of Nottingham", d:"Politics &amp; IR" }
+];
+
+/* ---- render ---- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+document.getElementById('work').innerHTML = WORK.map(w => `
+  <div class="row">
+    <button class="hd" aria-expanded="false">
+      <span class="yr">${esc(w.yr)}</span><span class="co">${esc(w.co)}</span
+      ><span class="rl">${esc(w.rl)}</span><span class="mk"></span>
+    </button>
+    <div class="body"><p>${esc(w.note)}</p></div>
+  </div>`).join('');
+
+document.getElementById('edu').innerHTML = EDU.map(e => `
+  <div><span class="k">${esc(e.k)}</span><span class="t">${e.t}</span><span class="d">${e.d}</span></div>`).join('');
+
+/* ---- sound + haptics ---- */
+let soundOn = true;
+try { soundOn = localStorage.getItem('sound') !== 'off'; } catch (e) {}
+
+const sndBtn = document.getElementById('snd');
+function paintSnd() {
+  sndBtn.classList.toggle('on', soundOn);
+  sndBtn.setAttribute('aria-pressed', String(soundOn));
+  sndBtn.innerHTML = soundOn ? '&#9834;' : '&#9835;';
+  sndBtn.style.opacity = soundOn ? '1' : '.45';
+}
+paintSnd();
+
+let actx = null;
+function tone(from, to, dur = .09, vol = .05) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + .01);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(actx.destination);
+    o.start(t); o.stop(t + dur + .02);
+  } catch (e) {}
+}
+
+// navigator.vibrate is Android only; iOS Safari ignores it
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+const fx = {
+  open:   () => { tone(420, 760, .10); buzz(12); },
+  close:  () => { tone(700, 380, .09, .04); buzz(7); },
+  tick:   () => { tone(900, 900, .035, .035); buzz(5); },
+  toggle: () => { tone(560, 880, .13, .05); buzz([8, 26, 12]); }
+};
+
+/* ---- interactions ---- */
+document.querySelectorAll('.list, .links').forEach(l => {
+  l.addEventListener('pointerenter', () => l.classList.add('hovering'));
+  l.addEventListener('pointerleave', () => l.classList.remove('hovering'));
+});
+
+document.getElementById('work').addEventListener('click', e => {
+  const row = e.target.closest('.row');
+  if (!row) return;
+  const body = row.querySelector('.body'), wasOpen = row.classList.contains('open');
+  document.querySelectorAll('.row.open').forEach(o => {
+    o.classList.remove('open');
+    o.querySelector('.body').style.maxHeight = '0';
+    o.querySelector('.hd').setAttribute('aria-expanded', 'false');
+  });
+  if (!wasOpen) {
+    row.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+    row.querySelector('.hd').setAttribute('aria-expanded', 'true');
+    fx.open();
+  } else {
+    fx.close();
+  }
+});
+
+document.addEventListener('click', e => { if (e.target.closest('[data-tick]')) fx.tick(); });
+
+addEventListener('resize', () => {
+  const open = document.querySelector('.row.open .body');
+  if (open) { open.style.maxHeight = 'none'; open.style.maxHeight = open.scrollHeight + 'px'; }
+});
+
+sndBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem('sound', soundOn ? 'on' : 'off'); } catch (e) {}
+  paintSnd();
+  if (soundOn) fx.toggle(); else buzz(7);
+});
+
+const root = document.documentElement, themeBtn = document.getElementById('theme');
+const meta = document.querySelector('meta[name="theme-color"]');
+const paintMeta = () => meta.setAttribute('content', getComputedStyle(document.body).backgroundColor);
+
+try { const s = localStorage.getItem('theme'); if (s) root.dataset.theme = s; } catch (e) {}
+paintMeta();
+
+themeBtn.addEventListener('click', () => {
+  const dark = getComputedStyle(document.body).backgroundColor.match(/\d+/g)
+    .slice(0, 3).reduce((a, b) => a + +b, 0) / 3 < 128;
+  root.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+  themeBtn.classList.toggle('spin');
+  setTimeout(paintMeta, 460);
+  fx.toggle();
+});
+</script>
+</body>
+</html>
