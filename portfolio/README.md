@@ -61,6 +61,23 @@ handler ignores anything inside `.logo` so following a logo does not also
 toggle the row.
 
 
+## GitHub section
+
+The commit calendar and repo list are fetched in the visitor's browser from
+GitHub's public REST API, which sends `Access-Control-Allow-Origin: *`. No key,
+no build step, no third-party service, and it never goes stale.
+
+Two limits worth knowing:
+
+- `users/{u}/events/public` only covers roughly the last 90 days and 300 events,
+  which is what bounds how far back the month arrows can step. The real
+  contribution calendar is GraphQL-only and needs a token, so it is not an option
+  for a static page.
+- Unauthenticated requests are capped at 60/hour per IP. On any failure the
+  section degrades to a short note and a profile link rather than a broken grid.
+
+Change `GH_USER` to point it at a different account.
+
 ## Colour
 
 Two custom properties set per theme: `--ac` rust and `--ac2` teal, opposite each

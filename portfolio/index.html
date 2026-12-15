@@ -92,9 +92,47 @@ h2{font-size:13px;font-weight:400;color:var(--dim);margin:56px 0 2px;letter-spac
 .row.open .body-in{opacity:1;transform:none}
 .body-in p{color:var(--dim);font-size:15px;line-height:1.55;margin:0;max-width:56ch}
 
-/* education */
+/* github: commit calendar + repos, both fetched live from the public API */
+.gh-head{display:flex;align-items:center;gap:8px;padding:14px 0 12px}
+.gh-nav{background:none;border:0;color:var(--dim);font:inherit;font-size:16px;line-height:1;
+        cursor:pointer;padding:2px 5px;border-radius:4px;transition:color .2s,opacity .2s}
+.gh-nav:hover:not(:disabled){color:var(--ac)}
+.gh-nav:disabled{opacity:.25;cursor:default}
+.gh-month{font-size:14px;min-width:116px;font-variant-numeric:tabular-nums}
+.gh-count{margin-left:auto;color:var(--dim);font-size:13px}
+.gh-count b{color:var(--ac);font-weight:500}
+
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:172px;padding-bottom:22px}
+.cell{aspect-ratio:1;border-radius:20%;background:var(--line);position:relative;
+      transition:transform .18s cubic-bezier(.22,1,.36,1),background .25s}
+.cell.pad{background:none}
+/* ramp mixes with the page, not the border grey, so it stays clean in both themes */
+.cell.lv1{background:color-mix(in srgb,var(--ac) 34%,var(--bg))}
+.cell.lv2{background:color-mix(in srgb,var(--ac) 66%,var(--bg))}
+.cell.lv3{background:var(--ac)}
+.cell.on{cursor:default}
+.cell.on:hover{transform:scale(1.35)}
+.cell.today{outline:1px solid var(--ac2);outline-offset:1px}
+/* Tooltips only where a pointer can hover. A nowrap absolutely-positioned
+   pseudo-element still counts toward document scrollWidth even at opacity 0,
+   which put 400px of horizontal overflow on phones. */
+@media (hover:hover) and (pointer:fine){
+  .cell.on::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 7px);
+               transform:translateX(-50%) translateY(3px);white-space:nowrap;
+               background:var(--ink);color:var(--bg);font-size:11.5px;padding:4px 8px;border-radius:5px;
+               opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:5}
+  .cell.on:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}
+}
+.gh-note{color:var(--dim);font-size:13px;padding-bottom:18px}
+
+/* education + repos */
 .links{border-top:1px solid var(--line)}
-.links div{display:flex;gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
+.links div,.links a{display:flex;gap:16px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line)}
+.links a{transition:opacity .3s,transform .35s cubic-bezier(.22,1,.36,1)}
+.links a:hover{transform:translateX(4px)}
+.links.hovering a:not(:hover){opacity:.28}
+.links .ar{margin-left:12px;color:var(--ac2);transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.links a:hover .ar{transform:translate(4px,-4px)}
 .links .k{color:var(--ac2);font-size:13px;flex:none;width:68px}
 .links .t{flex:1;min-width:0}
 .links .d{color:var(--dim);font-size:15px;text-align:right;flex:none}
@@ -106,12 +144,12 @@ footer a:hover{opacity:.7}
 @media(max-width:560px){
   main{padding:56px 0 64px}
   .lede{font-size:21px;max-width:none}
-  .hd,.links div{flex-wrap:wrap;gap:0 12px}
+  .hd,.links div,.links a{flex-wrap:wrap;gap:0 12px}
   .hd-wrap{gap:12px}
   .hd .yr,.links .k{width:100%;margin-bottom:2px}
   .hd .co,.links .t{flex:1 0 100%}
   .hd .rl,.links .d{width:auto;text-align:left;flex:0 1 auto;margin-top:1px}
-  .mk{margin-left:auto}
+  .mk,.links .ar{margin-left:auto}
   .body-in{padding-left:0}
 }
 
@@ -145,6 +183,18 @@ footer a:hover{opacity:.7}
 
   <h2 class="fade" style="animation-delay:.3s">Work</h2>
   <div class="list fade" id="work" style="animation-delay:.34s"></div>
+
+  <h2>GitHub</h2>
+  <div id="gh">
+    <div class="gh-head">
+      <button class="gh-nav" id="ghPrev" aria-label="Previous month">&#8249;</button>
+      <span class="gh-month" id="ghMonth">&nbsp;</span>
+      <button class="gh-nav" id="ghNext" aria-label="Next month">&#8250;</button>
+      <span class="gh-count" id="ghCount">loading&hellip;</span>
+    </div>
+    <div class="grid" id="ghGrid" role="img" aria-label="Days with commits this month"></div>
+    <div class="links" id="repos"></div>
+  </div>
 
   <h2>Education</h2>
   <div class="links" id="edu"></div>
@@ -200,6 +250,109 @@ document.getElementById('work').innerHTML = WORK.map(w => `
 document.getElementById('edu').innerHTML = EDU.map(e => `
   <div>${chip(e, e.t)}<span class="k">${esc(e.k)}</span
   ><span class="t">${e.t}</span><span class="d">${e.d}</span></div>`).join('');
+
+/* ---- github ----
+   Fetched live in the visitor's browser from GitHub's public REST API, which
+   sends Access-Control-Allow-Origin:*, so no key and no build step. The events
+   endpoint only covers roughly the last 90 days, which bounds how far back the
+   calendar can step. Unauthenticated requests are capped at 60/hour per IP; on
+   failure the section degrades to a note rather than a broken grid. */
+const GH_USER = 'cha1mhn';
+const MONTHS = ['January','February','March','April','May','June',
+                'July','August','September','October','November','December'];
+
+let ghDays = null, ghOldest = null;
+const ghView = new Date();
+
+const pad2 = n => String(n).padStart(2, '0');
+const dayKey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+function drawMonth() {
+  const y = ghView.getFullYear(), m = ghView.getMonth();
+  document.getElementById('ghMonth').textContent = `${MONTHS[m]} ${y}`;
+
+  const lead = (new Date(y, m, 1).getDay() + 6) % 7;        // Monday-first
+  const len = new Date(y, m + 1, 0).getDate();
+  const today = dayKey(new Date());
+
+  let html = '', active = 0;
+  for (let i = 0; i < lead; i++) html += '<span class="cell pad"></span>';
+  for (let d = 1; d <= len; d++) {
+    const k = `${y}-${pad2(m + 1)}-${pad2(d)}`;
+    const n = ghDays ? (ghDays.get(k) || 0) : 0;
+    if (n) active++;
+    const lv = !n ? '' : n <= 2 ? ' lv1' : n <= 5 ? ' lv2' : ' lv3';
+    const tip = n ? `${n} commit${n > 1 ? 's' : ''} · ${d} ${MONTHS[m].slice(0, 3)}`
+                  : `nothing · ${d} ${MONTHS[m].slice(0, 3)}`;
+    html += `<span class="cell${lv}${ghDays ? ' on' : ''}${k === today ? ' today' : ''}" data-tip="${tip}"></span>`;
+  }
+  document.getElementById('ghGrid').innerHTML = html;
+  document.getElementById('ghCount').innerHTML = ghDays
+    ? `<b>${active}</b> day${active === 1 ? '' : 's'} with commits`
+    : 'GitHub unavailable';
+
+  const now = new Date();
+  document.getElementById('ghNext').disabled = y === now.getFullYear() && m === now.getMonth();
+  document.getElementById('ghPrev').disabled = !ghOldest ||
+    (y === ghOldest.getFullYear() && m === ghOldest.getMonth());
+}
+
+function drawRepos(list) {
+  const el = document.getElementById('repos');
+  if (!list.length) { el.innerHTML = '<div class="gh-note">No public repositories yet.</div>'; return; }
+  el.innerHTML = list.map(r => {
+    const when = new Date(r.pushed_at);
+    const meta = r.stargazers_count
+      ? `★ ${r.stargazers_count}`
+      : `${MONTHS[when.getMonth()].slice(0, 3)} ${when.getFullYear()}`;
+    return `<a href="${esc(r.html_url)}" target="_blank" rel="noopener" data-tick>
+      <span class="k">${esc(r.language || 'repo')}</span><span class="t">${esc(r.name)}</span
+      ><span class="d">${esc(meta)}</span><span class="ar">&#8599;</span></a>`;
+  }).join('');
+}
+
+async function loadGitHub() {
+  const get = async path => {
+    const r = await fetch(`https://api.github.com/users/${GH_USER}/${path}`);
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  };
+  try {
+    const [events, repos] = await Promise.all([
+      get('events/public?per_page=100'),
+      get('repos?sort=pushed&per_page=100')
+    ]);
+    const map = new Map();
+    let oldest = null;
+    for (const e of events) {
+      if (e.type !== 'PushEvent') continue;
+      const d = new Date(e.created_at), k = dayKey(d);
+      map.set(k, (map.get(k) || 0) + (e.payload && e.payload.size ? e.payload.size : 1));
+      if (!oldest || d < oldest) oldest = d;
+    }
+    ghDays = map;
+    ghOldest = oldest ? new Date(oldest.getFullYear(), oldest.getMonth(), 1)
+                      : new Date(ghView.getFullYear(), ghView.getMonth(), 1);
+    drawMonth();
+    drawRepos(repos.filter(r => !r.fork && !r.archived).slice(0, 6));
+  } catch (e) {
+    ghDays = null;
+    drawMonth();
+    document.getElementById('repos').innerHTML =
+      `<div class="gh-note">Couldn't reach GitHub just now. <a href="https://github.com/${GH_USER}"
+       target="_blank" rel="noopener" style="color:var(--ac2)" data-tick>See the profile &#8599;</a></div>`;
+  }
+}
+
+document.getElementById('ghPrev').addEventListener('click', () => {
+  ghView.setMonth(ghView.getMonth() - 1); drawMonth(); fx.tick();
+});
+document.getElementById('ghNext').addEventListener('click', () => {
+  ghView.setMonth(ghView.getMonth() + 1); drawMonth(); fx.tick();
+});
+
+drawMonth();
+loadGitHub();
 
 /* ---- sound + haptics ---- */
 let soundOn = true;
