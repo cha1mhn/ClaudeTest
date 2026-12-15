@@ -92,6 +92,25 @@ h2{font-size:13px;font-weight:400;color:var(--dim);margin:56px 0 2px;letter-spac
 .row.open .body-in{opacity:1;transform:none}
 .body-in p{color:var(--dim);font-size:15px;line-height:1.55;margin:0;max-width:56ch}
 
+/* tools: same chip language as the org logos, one size down */
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.tool{width:28px;height:28px;border-radius:20%;overflow:hidden;flex:none;position:relative;
+      background:#fff;border:1px solid var(--line);
+      transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s}
+.tool img{width:100%;height:100%;object-fit:cover;display:block}
+.tool:hover{transform:translateY(-2px);border-color:var(--ac2)}
+:root[data-theme="dark"] .tool{opacity:.92}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .tool{opacity:.92} }
+/* tooltip only on pointer devices: a nowrap absolute pseudo-element counts
+   toward document scrollWidth even at zero opacity */
+@media (hover:hover) and (pointer:fine){
+  .tool::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 7px);
+    transform:translateX(-50%) translateY(3px);white-space:nowrap;
+    background:var(--ink);color:var(--bg);font-size:11.5px;padding:4px 8px;border-radius:5px;
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:5}
+  .tool:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}
+}
+
 /* projects: the repo, then what lives inside it */
 #repos{border-top:1px solid var(--line)}
 .repo-head{display:flex;align-items:center;padding:14px 0 12px;color:var(--ac2);font-weight:500;
@@ -163,7 +182,9 @@ footer a:hover{opacity:.7}
     HubSpot at the centre, Claude across everything that touches it.
   </p>
 
-  <h2 class="fade" style="animation-delay:.3s">Work</h2>
+  <div class="tools fade" id="tools" style="animation-delay:.28s"></div>
+
+  <h2 class="fade" style="animation-delay:.34s">Work</h2>
   <div class="list fade" id="work" style="animation-delay:.34s"></div>
 
   <h2>Projects</h2>
@@ -193,6 +214,15 @@ const WORK = [
   { yr:"2020",    co:"Finner", rl:"Associate PM",
     logo:"finner", url:"https://in.linkedin.com/company/thefinner",
     note:"Early days. Marketing first, then product." }
+];
+
+const TOOLS = [
+  { n:'HubSpot',     f:'hubspot'     },
+  { n:'Claude',      f:'claude'      },
+  { n:'Clay',        f:'clay'        },
+  { n:'Zapier',      f:'zapier'      },
+  { n:'Default',     f:'default'     },
+  { n:'HockeyStack', f:'hockeystack' }
 ];
 
 const GH_USER = 'cha1mhn';
@@ -227,6 +257,10 @@ document.getElementById('work').innerHTML = WORK.map(w => `
     </div>
     <div class="body"><div class="body-in"><p>${esc(w.note)}</p></div></div>
   </div>`).join('');
+
+document.getElementById('tools').innerHTML = TOOLS.map(t =>
+  `<span class="tool" data-tip="${esc(t.n)}"><img src="tools/${esc(t.f)}.png"
+    alt="${esc(t.n)}" width="28" height="28" loading="lazy" /></span>`).join('');
 
 const repoUrl = `https://github.com/${GH_USER}/${GH_REPO}`;
 document.getElementById('repos').innerHTML =
