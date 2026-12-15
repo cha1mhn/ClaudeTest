@@ -21,34 +21,45 @@ them to the iplicit note in `WORK` when known. Rough numbers beat none.
 
 ## Logos
 
-`logos/*.png`, one per organisation, all on an identical 136x60 canvas shown at
-68x30. White is **baked into the image**, not applied by CSS, because four of the
-marks (POLIMI, DCKAP, ProsperoHub, iplicit) are dark-on-white and would vanish on
-the dark theme. Inverting them was not an option: it turns DCKAP's orange rhino
-blue.
+`logos/*.png`, one per organisation, every file a 72x72 square shown at 34x34
+with `border-radius:20%` and `object-fit:cover`, so each mark fills its tile
+with no white padding around it.
 
-Two treatments went into making one canvas work:
+Three treatments, because the sources are three different shapes:
 
-- Full-bleed colour tiles (QUB, Nottingham, Finner, Zeni) are **not** trimmed, so
-  they keep their square and sit centred.
-- Wordmarks on white (POLIMI, DCKAP, ProsperoHub, iplicit) are trimmed first, so
-  they fill the canvas width instead of floating in their own margins.
+- Full-bleed colour tiles (QUB, Nottingham, Zeni) are scaled to cover the
+  square. They already carry their own background.
+- Finner is a wide mark on transparency, so it is trimmed and then extended on
+  **black**, its own background, rather than white.
+- Wordmarks on white (POLIMI, DCKAP, ProsperoHub, iplicit) are trimmed and
+  centred on a white square. Their own background is white, so the tile reads as
+  part of the logo rather than as padding.
 
-To regenerate from a new source file, pick the matching line:
+White is baked into those wordmark images rather than applied in CSS, because
+they are dark-on-white and would vanish on the dark theme. Inverting them was
+not an option: it turns DCKAP's orange rhino blue.
+
+Regenerating from a new source:
 
 ```sh
 # colour tile
 convert src.png -background white -alpha remove -alpha off \
-  -resize 60x60 -gravity center -extent 136x60 -strip logos/name.png
+  -resize 72x72^ -gravity center -extent 72x72 -strip logos/name.png
 # wordmark on white
 convert src.png -background white -alpha remove -alpha off \
-  -fuzz 3% -trim +repage -resize 126x50 \
-  -gravity center -extent 136x60 -strip logos/name.png
+  -fuzz 3% -trim +repage -resize 68x56 \
+  -gravity center -extent 72x72 -strip logos/name.png
+# mark on its own dark background (see finner)
+convert src.png -background black -alpha remove -alpha off \
+  -fuzz 8% -trim +repage -resize 70x50 \
+  -gravity center -background black -extent 72x72 -strip logos/name.png
 ```
 
-Each chip is a link to that organisation's site. The work rows expand on click,
-so the click handler ignores anything inside `.logo`; the chip sits outside the
-`<button>` because a button cannot legally contain a link.
+Each chip links to that organisation's site. The chip sits outside the row's
+`<button>`, because a button cannot legally contain a link, and the click
+handler ignores anything inside `.logo` so following a logo does not also
+toggle the row.
+
 
 ## Colour
 

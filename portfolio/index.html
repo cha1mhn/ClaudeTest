@@ -68,12 +68,13 @@ h2{font-size:13px;font-weight:400;color:var(--dim);margin:56px 0 2px;letter-spac
 .list.hovering .row:not(:hover) .hd-wrap{opacity:.28}
 .hd-wrap:active{transform:translateX(4px) scale(.995)}
 
-/* logo chips: one canvas size, white baked in so dark-on-white marks
-   survive the dark theme without inverting the brand colours */
-.logo{flex:none;width:68px;height:30px;border-radius:4px;overflow:hidden;display:block;
+/* logo chips: square, 20% rounded, each mark filling its tile. White is baked
+   into the wordmark images so dark-on-white marks survive the dark theme;
+   inverting them was not an option, it turns DCKAP's rhino blue. */
+.logo{flex:none;width:34px;height:34px;border-radius:20%;overflow:hidden;display:block;
       background:#fff;border:1px solid var(--line);
       transition:transform .3s cubic-bezier(.22,1,.36,1),border-color .25s}
-.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
 .logo:hover{transform:translateY(-1px);border-color:var(--ac2)}
 :root[data-theme="dark"] .logo{opacity:.92}
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .logo{opacity:.92} }
@@ -86,9 +87,10 @@ h2{font-size:13px;font-weight:400;color:var(--dim);margin:56px 0 2px;letter-spac
 .row.open .mk::after{transform:scaleY(0)}
 
 .body{max-height:0;overflow:hidden;transition:max-height .45s cubic-bezier(.4,0,.2,1)}
-.body p{color:var(--dim);font-size:15px;line-height:1.55;padding:0 0 15px 84px;max-width:56ch;
-        opacity:0;transform:translateY(5px);transition:opacity .4s .1s,transform .4s .1s}
-.row.open .body p{opacity:1;transform:none}
+.body-in{padding:0 0 16px 136px;   /* lines up under the company name; includes the 4px open-row shift */
+         opacity:0;transform:translateY(5px);transition:opacity .4s .1s,transform .4s .1s}
+.row.open .body-in{opacity:1;transform:none}
+.body-in p{color:var(--dim);font-size:15px;line-height:1.55;margin:0;max-width:56ch}
 
 /* education */
 .links{border-top:1px solid var(--line)}
@@ -110,7 +112,7 @@ footer a:hover{opacity:.7}
   .hd .co,.links .t{flex:1 0 100%}
   .hd .rl,.links .d{width:auto;text-align:left;flex:0 1 auto;margin-top:1px}
   .mk{margin-left:auto}
-  .body p{padding-left:0}
+  .body-in{padding-left:0}
 }
 
 .fade{opacity:0;transform:translateY(8px);animation:up .7s cubic-bezier(.22,1,.36,1) forwards}
@@ -179,9 +181,9 @@ const EDU = [
 /* ---- render ---- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-const chip = (o, label) => `<a class="logo" href="${esc(o.url)}" target="_blank" rel="noopener"
-  aria-label="${esc(label)} website" data-tick><img src="logos/${esc(o.logo)}.png"
-  alt="${esc(label)}" width="68" height="30" loading="lazy" /></a>`;
+const chip = (o, label, cls = '') => `<a class="logo ${cls}" href="${esc(o.url)}" target="_blank"
+  rel="noopener" aria-label="${esc(label)} website" data-tick><img src="logos/${esc(o.logo)}.png"
+  alt="${esc(label)}" width="34" height="34" loading="lazy" /></a>`;
 
 document.getElementById('work').innerHTML = WORK.map(w => `
   <div class="row">
@@ -192,7 +194,7 @@ document.getElementById('work').innerHTML = WORK.map(w => `
         ><span class="rl">${esc(w.rl)}</span><span class="mk"></span>
       </button>
     </div>
-    <div class="body"><p>${esc(w.note)}</p></div>
+    <div class="body"><div class="body-in"><p>${esc(w.note)}</p></div></div>
   </div>`).join('');
 
 document.getElementById('edu').innerHTML = EDU.map(e => `
