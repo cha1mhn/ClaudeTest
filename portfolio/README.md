@@ -10,16 +10,14 @@ expands to show its `note`. The profile photo is `chai.png`.
 
 ## Unverified copy
 
-The role notes are written at director altitude and some specifics were invented
-to make them land. Check these before the site goes public:
+Nothing on the page is invented. Every claim traces to the LinkedIn profile or
+to notes supplied by Chai.
 
-- iplicit: "growing fast enough to break things", and the AI layer described as
-  making the pipeline report itself
-- ProsperoHub: "live in weeks instead of a quarter"
-- Zeni: "turned month end from an investigation into a report"
+Figures still missing, where the work is described but the result is not:
+MEDDICC adoption (how many AEs), closed-lost recovery (deals or value), ISV
+partner count and influenced pipeline, Claude app library size and users. Add
+them to the iplicit note in `WORK` when known. Rough numbers beat none.
 
-Everything else (companies, dates, titles, schools, the Datazip interview) comes
-straight off the LinkedIn profile.
 
 ## Colour
 
