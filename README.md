@@ -20,3 +20,19 @@ categories, historical win-rate, and trend-based forecasting methods.
 runs weekly, finds any new top-level project directory, and adds a card for it
 to the portfolio at [chaimohan.xyz](https://chaimohan.xyz). See
 [portfolio/scripts/AGENT.md](./portfolio/scripts/AGENT.md).
+
+## Claude Code mods
+
+[`.claude/settings.json`](./.claude/settings.json) loads the
+[burn-meter](https://github.com/OneWave-AI/claude-code-mods/tree/main/burn-meter)
+mod — a session-spend band above the prompt — for sessions started in this
+repository. It expects a clone of the mods repo at `~/claude-code-mods`:
+
+```bash
+git clone https://github.com/OneWave-AI/claude-code-mods.git ~/claude-code-mods
+```
+
+Add more mods by appending their directories to `CLAUDE_CODE_PLUGIN_DIRS`,
+separated by `:`. Plugin directories are read at startup, so a change takes
+effect in the next session. `/burn` opens the detail pane; `/burn demo` shows
+the band without waiting for real spend.
