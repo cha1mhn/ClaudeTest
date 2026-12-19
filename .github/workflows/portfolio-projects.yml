@@ -58,7 +58,8 @@ jobs:
             node -e "
               const { added } = JSON.parse(require('fs').readFileSync('/tmp/added.json','utf8'));
               for (const a of added) {
-                console.log(\`- **\${a.name}** (\\\`\${a.dir}/\\\`, \${a.lang || 'unknown'})\`);
+                console.log(\`- **\${a.name}** (\\\`\${a.dir}/\\\`, \${a.cat}, \${a.lang || 'unknown language'})\`);
+                console.log(\`  > Filed under **\${a.cat}** by keyword. Worth a glance.\`);
                 console.log(\`  \${a.desc}\`);
                 if (!a.describedFromReadme) console.log('  > No README found, so this card has a placeholder description. Worth replacing by hand.');
               }
@@ -76,15 +77,20 @@ jobs:
             if (!m) { console.error('PROJECTS array is no longer recognisable'); process.exit(1); }
             const projects = eval(m[1]);
             if (!Array.isArray(projects) || !projects.length) { console.error('PROJECTS is empty'); process.exit(1); }
+            // The page groups by category, so an unknown one would quietly
+            // drop a project into 'Other' rather than where it belongs.
+            const cm = html.match(/const CATEGORIES = (\[[\s\S]*?\n\]);/);
+            if (!cm) { console.error('CATEGORIES array is no longer recognisable'); process.exit(1); }
+            const cats = new Set(eval(cm[1]).map(c => c.k));
             for (const p of projects) {
-              for (const k of ['name', 'dir', 'lang', 'desc']) {
+              for (const k of ['name', 'dir', 'cat', 'desc']) {
                 if (!p[k]) { console.error('missing ' + k + ' on ' + JSON.stringify(p)); process.exit(1); }
               }
-              if (!html.includes(\"LANG_COLOR\") || !new RegExp('LANG_COLOR[^;]*' + p.lang).test(html)) {
-                console.error('no colour for language ' + p.lang); process.exit(1);
+              if (!cats.has(p.cat)) {
+                console.error('unknown category ' + p.cat + ' on ' + p.dir); process.exit(1);
               }
             }
-            console.log('PROJECTS parses, ' + projects.length + ' cards, every field present');
+            console.log('PROJECTS parses, ' + projects.length + ' cards, every field present, every category known');
           "
 
       - name: Make sure only the page changed

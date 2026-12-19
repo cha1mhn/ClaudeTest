@@ -111,25 +111,40 @@ h2{font-size:13px;font-weight:400;color:var(--dim);margin:56px 0 2px;letter-spac
   .tool:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}
 }
 
-/* projects: the repo, then what lives inside it */
+/* projects: grouped by what the work is for, so the list stays readable as
+   it grows. No language dot and no directory path — that detail belongs on
+   GitHub, and on a page this size it read as clutter. */
 #repos{border-top:1px solid var(--line)}
-.repo-head{display:flex;align-items:center;padding:14px 0 12px;color:var(--ac2);font-weight:500;
+.repo-head{display:flex;align-items:center;padding:14px 0 10px;color:var(--ac2);font-weight:500;
            transition:transform .3s cubic-bezier(.22,1,.36,1)}
 .repo-head:hover{transform:translateX(4px)}
 .repo-head .ar{margin-left:10px}
-.proj-list{margin-left:2px;padding-left:20px;border-left:1px solid var(--line)}
-.repo{display:block;padding:14px 0;border-bottom:1px solid var(--line);
+
+.cat{margin-top:26px}
+.cat:first-of-type{margin-top:8px}
+.cat-hd{display:flex;align-items:center;gap:8px;color:var(--dim);
+        font-size:11px;font-weight:500;letter-spacing:.09em;text-transform:uppercase}
+.cat-hd svg{flex:none;opacity:.75}
+.cat-list{margin-top:2px}
+
+.repo{display:flex;align-items:baseline;gap:10px;padding:5px 0;
       transition:opacity .3s,transform .35s cubic-bezier(.22,1,.36,1)}
 .repo:hover{transform:translateX(4px)}
-#repos.hovering .repo:not(:hover){opacity:.28}
-.proj-list .repo:last-child{border-bottom:0;padding-bottom:6px}
-.repo .rname{color:var(--ac2);font-weight:500}
+#repos.hovering .repo:not(:hover){opacity:.32}
+.repo .rname{color:var(--ac2);font-weight:450;flex:none;font-size:14.5px}
+.repo .rdesc{color:var(--dim);font-size:13px;line-height:1.45;min-width:0;
+             overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .repo .ar,.repo-head .ar{color:var(--ac2);transition:transform .3s cubic-bezier(.22,1,.36,1)}
-.repo .ar{float:right}
+.repo .ar{margin-left:auto;flex:none;opacity:0}
+.repo:hover .ar{opacity:1}
 .repo:hover .ar,.repo-head:hover .ar{transform:translate(4px,-4px)}
-.repo .rdesc{color:var(--dim);font-size:14px;margin-top:4px;max-width:58ch}
-.repo .rmeta{display:flex;gap:15px;align-items:center;margin-top:8px;font-size:12.5px;color:var(--dim)}
-.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:-1px}
+
+/* Narrow screens have no room for name and summary on one line. */
+@media (max-width:620px){
+  .repo{display:block;padding:9px 0}
+  .repo .rdesc{white-space:normal;margin-top:2px}
+  .repo .ar{float:right;opacity:1;margin-left:0}
+}
 
 /* education */
 .links{border-top:1px solid var(--line)}
@@ -227,12 +242,32 @@ const TOOLS = [
 
 const GH_USER = 'cha1mhn';
 const GH_REPO = 'Experiments';
-const LANG_COLOR = { JavaScript:'#f1e05a', HTML:'#e34c26' };
+/* Categories, in the order they appear. `k` is what a project card's `cat`
+   field holds; a card with an unknown or missing cat falls to the last one,
+   so a new project never disappears from the page. Icons are 16px line
+   glyphs drawn in the current text colour — no icon font, no extra request. */
+const ICON = {
+  sales:     '<polyline points="2 11 6.5 6.5 9.5 9.5 14 5"/><polyline points="10.5 5 14 5 14 8.5"/>',
+  marketing: '<path d="M3 6.5v3a1 1 0 0 0 1 1h1.6L10 13.4V2.6L5.6 5.5H4a1 1 0 0 0-1 1Z"/><path d="M12.4 6a2.6 2.6 0 0 1 0 4"/>',
+  data:      '<line x1="3.5" y1="13" x2="3.5" y2="8.5"/><line x1="8" y1="13" x2="8" y2="3.5"/><line x1="12.5" y1="13" x2="12.5" y2="10"/>',
+  ops:       '<line x1="2.5" y1="5.5" x2="13.5" y2="5.5"/><line x1="2.5" y1="10.5" x2="13.5" y2="10.5"/><circle cx="6" cy="5.5" r="1.7"/><circle cx="10" cy="10.5" r="1.7"/>',
+  other:     '<circle cx="5" cy="5" r="1.3"/><circle cx="11" cy="5" r="1.3"/><circle cx="5" cy="11" r="1.3"/><circle cx="11" cy="11" r="1.3"/>'
+};
+const CATEGORIES = [
+  { k:'sales',     label:'Sales' },
+  { k:'marketing', label:'Marketing' },
+  { k:'data',      label:'Data & reporting' },
+  { k:'ops',       label:'Operations' },
+  { k:'other',     label:'Other' }
+];
+
 const PROJECTS = [
-  { name:'RevOps Forecasting Tool', dir:'revops-forecasting-tool', lang:'JavaScript',
-    desc:'Revenue forecasting that embeds into HubSpot as a CRM Card. Weighted pipeline, forecast categories, historical win-rate and trend-based methods.' },
-  { name:'Forecast Variance Explainer', dir:'forecast-variance-explainer', lang:'JavaScript',
-    desc:'Explains the week-on-week move in a sales forecast deal by deal: what was added, won, slipped or shrank, in a note a VP can read on Monday.' }
+  { name:'Deal Inspection', dir:'deal-inspection', cat:'sales',
+    desc:'Whether the pipeline is real buying intent, from evidence already in the CRM.' },
+  { name:'RevOps Forecasting Tool', dir:'revops-forecasting-tool', cat:'sales',
+    desc:'Revenue forecasting embedded in HubSpot as a CRM Card.' },
+  { name:'Forecast Variance Explainer', dir:'forecast-variance-explainer', cat:'sales',
+    desc:'What moved the forecast this week, deal by deal.' }
 ];
 
 const EDU = [
@@ -265,15 +300,30 @@ document.getElementById('tools').innerHTML = TOOLS.map(t =>
     alt="${esc(t.n)}" width="28" height="28" loading="lazy" /></span>`).join('');
 
 const repoUrl = `https://github.com/${GH_USER}/${GH_REPO}`;
+
+const catIcon = k => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"
+  stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"
+  aria-hidden="true">${ICON[k] || ICON.other}</svg>`;
+
+const known = new Set(CATEGORIES.map(c => c.k));
+const bucket = pr => (known.has(pr.cat) ? pr.cat : 'other');
+
 document.getElementById('repos').innerHTML =
-  `<a class="repo-head" href="${repoUrl}" target="_blank" rel="noopener" data-tick>${esc(GH_REPO)}<span class="ar">&#8599;</span></a>
-   <div class="proj-list">` +
-  PROJECTS.map(pr => `
-    <a class="repo" href="${repoUrl}/tree/main/${esc(pr.dir)}" target="_blank" rel="noopener" data-tick>
-      <span class="ar">&#8599;</span><span class="rname">${esc(pr.name)}</span>
-      <div class="rdesc">${esc(pr.desc)}</div>
-      <div class="rmeta"><span><i class="dot" style="background:${esc(LANG_COLOR[pr.lang])}"></i>${esc(pr.lang)}</span><span>${esc(pr.dir)}/</span></div>
-    </a>`).join('') + `</div>`;
+  `<a class="repo-head" href="${repoUrl}" target="_blank" rel="noopener" data-tick>${esc(GH_REPO)}<span class="ar">&#8599;</span></a>` +
+  CATEGORIES.map(c => {
+    const items = PROJECTS.filter(pr => bucket(pr) === c.k);
+    if (!items.length) return '';            // an empty heading is just noise
+    return `<section class="cat">
+      <h3 class="cat-hd">${catIcon(c.k)}${esc(c.label)}</h3>
+      <div class="cat-list">` +
+      items.map(pr => `
+        <a class="repo" href="${repoUrl}/tree/main/${esc(pr.dir)}" target="_blank" rel="noopener"
+           data-tick title="${esc(pr.dir)}/">
+          <span class="rname">${esc(pr.name)}</span><span class="rdesc">${esc(pr.desc)}</span
+          ><span class="ar">&#8599;</span>
+        </a>`).join('') +
+      `</div></section>`;
+  }).join('');
 
 document.getElementById('edu').innerHTML = EDU.map(e => `
   <div>${chip(e, e.t)}<span class="k">${esc(e.k)}</span
