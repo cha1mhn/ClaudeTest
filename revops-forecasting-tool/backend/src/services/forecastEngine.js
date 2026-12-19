@@ -15,6 +15,8 @@
  * @param {object} options      – { period: 'monthly'|'quarterly', historicalDeals? }
  * @returns {object}
  */
+const MS_PER_DAY = 86400000;
+
 function buildForecast(deals, stages, method = 'weighted', options = {}) {
   const { period = 'quarterly' } = options;
 
@@ -28,6 +30,7 @@ function buildForecast(deals, stages, method = 'weighted', options = {}) {
     const stageId = props.dealstage;
     const stage = stageMap[stageId] || {};
     const closeDate = props.closedate ? new Date(props.closedate) : null;
+    const createdAt = props.createdate ? new Date(props.createdate) : null;
     const stageProbability = parseFloat(props.hs_deal_stage_probability) || stage.probability || 0;
     const forecastCategory = props.hs_forecast_category || 'pipeline';
 
@@ -40,6 +43,7 @@ function buildForecast(deals, stages, method = 'weighted', options = {}) {
       stageProbability,
       forecastCategory: forecastCategory.toLowerCase(),
       closeDate,
+      createdAt,
       ownerId: props.hubspot_owner_id,
       isClosed: stageProbability >= 1,
       isLost: stageProbability <= 0 && stageId && stageId.includes('lost'),
@@ -47,7 +51,14 @@ function buildForecast(deals, stages, method = 'weighted', options = {}) {
     };
   });
 
-  const openDeals = normalised.filter((d) => !d.isLost && d.closeDate && d.closeDate >= now);
+  /*
+   * Open means not yet decided. A deal already won is revenue, not pipeline:
+   * counting it here forecast it a second time at full weight and inflated
+   * totalPipelineValue, which is what happened before this filter excluded it.
+   */
+  const openDeals = normalised.filter(
+    (d) => !d.isLost && !d.isClosed && d.closeDate && d.closeDate >= now,
+  );
 
   // Choose methodology
   let forecastedRevenue;
@@ -134,6 +145,7 @@ function trendForecast(historicalDeals, period) {
     const prob = parseFloat(props.hs_deal_stage_probability) || 0;
     if (prob < 1) return;
     const closeDate = props.closedate ? new Date(props.closedate) : null;
+    const createdAt = props.createdate ? new Date(props.createdate) : null;
     if (!closeDate) return;
     const key = periodKey(closeDate, period);
     buckets[key] = (buckets[key] || 0) + (parseFloat(props.amount) || 0);
@@ -223,12 +235,22 @@ function pipelineCoverage(deals) {
   return closedWon > 0 ? parseFloat((openPipeline / closedWon).toFixed(2)) : null;
 }
 
+/**
+ * Average days from creation to close, over deals that have closed won.
+ *
+ * Rows whose close date precedes their create date are impossible, and are
+ * dropped rather than clamped to zero, which would quietly drag the average
+ * down. Null when nothing has closed yet, so a caller can say "not enough
+ * history" instead of showing a confident 0.
+ */
 function dealVelocity(deals) {
-  const closedDeals = deals.filter((d) => d.isClosed && d.closeDate);
+  const closedDeals = deals.filter(
+    (d) => d.isClosed && d.closeDate && d.createdAt && d.closeDate >= d.createdAt,
+  );
   if (!closedDeals.length) return null;
-  // days between createdate and closedate placeholder – we don't have createdate here
-  // Return average days as a stub; full impl would use createdate
-  return null;
+
+  const totalDays = closedDeals.reduce((sum, d) => sum + (d.closeDate - d.createdAt) / MS_PER_DAY, 0);
+  return Math.round((totalDays / closedDeals.length) * 10) / 10;
 }
 
 module.exports = { buildForecast };
