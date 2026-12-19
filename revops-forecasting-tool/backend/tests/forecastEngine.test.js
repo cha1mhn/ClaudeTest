@@ -102,15 +102,27 @@ describe('which deals count as open', () => {
     expect(f.deals.map((d) => d.id)).toEqual(['2']);
   });
 
-  test('DEFECT: a closed-won deal dated in the future is counted as open pipeline', () => {
-    // Documented, not endorsed. isClosed is computed but never used to filter,
-    // so won revenue with a forward close date is forecast a second time at
-    // 100% weight. See the note in the PR that added this suite.
+  test('a closed-won deal dated in the future is revenue, not open pipeline', () => {
+    // It used to be counted here, which forecast won revenue a second time at
+    // full weight and inflated total pipeline.
     const f = buildForecast([
       deal('1', { dealstage: 'closedwon', hs_deal_stage_probability: '1', amount: '50000' }),
+      deal('2', { amount: '10000', dealstage: 'qualifiedtobuy' }),
     ], STAGES);
+    expect(f.deals.map((d) => d.id)).toEqual(['2']);
     expect(f.summary.openDealCount).toBe(1);
-    expect(f.summary.weightedPipeline).toBe(50000);
+    expect(f.summary.totalPipelineValue).toBe(10000);
+    expect(f.summary.forecastedRevenue).toBe(4000);
+  });
+
+  test('a deal at full probability in a stage not named "won" is still excluded', () => {
+    // Some portals carry a custom 100% stage. Whatever it is called, a deal
+    // that cannot move any further is not pipeline.
+    const f = buildForecast(
+      [deal('1', { dealstage: 'signed', hs_deal_stage_probability: '1', amount: '50000' })],
+      [...STAGES, { id: 'signed', label: 'Signed', probability: 1 }],
+    );
+    expect(f.summary.openDealCount).toBe(0);
   });
 });
 
@@ -369,13 +381,55 @@ describe('summary figures', () => {
     expect(f.summary.coverage).toBe(3);
   });
 
-  test('STUB: deal velocity is always null — createdate is never read', () => {
-    // The function is a placeholder in the engine. Asserted so that the day it
-    // starts returning a number, somebody notices on purpose.
-    const f = buildForecast([
-      deal('1', { dealstage: 'closedwon', hs_deal_stage_probability: '1', closedate: past(5) }),
-    ], STAGES);
-    expect(f.summary.avgDealVelocityDays).toBeNull();
+  describe('deal velocity', () => {
+    const closedWon = (id, createdate, closedate) => deal(id, {
+      dealstage: 'closedwon', hs_deal_stage_probability: '1', createdate, closedate,
+    });
+
+    test('averages the days from creation to close across won deals', () => {
+      const f = buildForecast([
+        closedWon('1', past(40), past(10)),   // 30 days
+        closedWon('2', past(60), past(10)),   // 50 days
+      ], STAGES);
+      expect(f.summary.avgDealVelocityDays).toBe(40);
+    });
+
+    test('open deals do not count towards it', () => {
+      const f = buildForecast([
+        closedWon('1', past(40), past(10)),   // 30 days
+        deal('2', { createdate: past(400) }), // still open, must not drag it up
+      ], STAGES);
+      expect(f.summary.avgDealVelocityDays).toBe(30);
+    });
+
+    test('is null when nothing has closed, rather than a confident zero', () => {
+      const f = buildForecast([deal('1', { createdate: past(30) })], STAGES);
+      expect(f.summary.avgDealVelocityDays).toBeNull();
+    });
+
+    test('is null when won deals carry no create date', () => {
+      const f = buildForecast([
+        deal('1', { dealstage: 'closedwon', hs_deal_stage_probability: '1', closedate: past(5) }),
+      ], STAGES);
+      expect(f.summary.avgDealVelocityDays).toBeNull();
+    });
+
+    test('a close date before the create date is dropped, not clamped to zero', () => {
+      const f = buildForecast([
+        closedWon('1', past(40), past(10)),   // 30 days
+        closedWon('2', past(5), past(20)),    // impossible, ignore it
+      ], STAGES);
+      expect(f.summary.avgDealVelocityDays).toBe(30);
+    });
+
+    test('rounds to one decimal rather than reporting false precision', () => {
+      const f = buildForecast([
+        closedWon('1', past(40), past(10)),   // 30
+        closedWon('2', past(41), past(10)),   // 31
+        closedWon('3', past(43), past(10)),   // 33
+      ], STAGES);
+      expect(f.summary.avgDealVelocityDays).toBe(31.3);
+    });
   });
 
   test('the envelope reports back the method and period it used', () => {
