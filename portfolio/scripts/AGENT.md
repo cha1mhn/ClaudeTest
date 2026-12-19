@@ -16,10 +16,11 @@ on Mondays at 07:32 UTC, and the Actions tab will run it on demand.
    directories with no card in the `PROJECTS` array of `portfolio/index.html`.
 3. Stops there if nothing is new, which is the usual week.
 4. Otherwise runs `sync-projects.mjs autoadd`: the display name comes from the
-   directory, the description from the first paragraph of its README.
+   directory, the description from the first paragraph of its README, and the
+   category from keywords in both.
 5. Verifies the `PROJECTS` array still parses, every card has all four fields,
-   every language has a colour, and that nothing but `portfolio/index.html`
-   changed. Any of those failing stops the push.
+   every category is one the page knows how to render, and that nothing but
+   `portfolio/index.html` changed. Any of those failing stops the push.
 6. Commits to `main` and pushes. Vercel deploys `main` to chaimohan.xyz.
 
 ## What counts as a project
@@ -31,6 +32,28 @@ not need a README, though the agent uses one when it is there.
 To keep a directory off the site for good, add its name to `SKIP` in
 `sync-projects.mjs`.
 
+## Categories
+
+The site groups projects under Sales, Marketing, Data & reporting, Operations
+and Other, because a flat list stops being readable somewhere around a dozen
+entries. A card's `cat` field holds the key; `CATEGORIES` in
+`portfolio/index.html` holds the labels and icons, and is the only place to add
+a new group.
+
+The agent guesses from keywords in the directory name and README — "pipeline"
+or "forecast" means sales, "campaign" or "lead" means marketing, and so on, in
+the order listed in `CATEGORY_HINTS`. Anything it cannot place goes to Other,
+which renders normally rather than vanishing.
+
+**The guess is often wrong and always cheap to fix**: edit the one word in
+`portfolio/index.html`. Nothing downstream depends on it. A category the page
+does not define fails the weekly check rather than being published, so a typo
+cannot quietly bury a project.
+
+The language is no longer shown on the site — it was clutter next to a
+one-line description. The script still works it out for the Actions run
+summary, but it is not written into the card.
+
 ## The script
 
 Deterministic, no network, no dependencies.
@@ -38,6 +61,7 @@ Deterministic, no network, no dependencies.
 ```
 node portfolio/scripts/sync-projects.mjs check
 node portfolio/scripts/sync-projects.mjs autoadd
+node portfolio/scripts/sync-projects.mjs add --dir foo --name "Foo" --desc "..." --cat sales
 node portfolio/scripts/sync-projects.mjs add --dir NAME --name "Display Name" \
   --desc "One line." [--lang JavaScript]
 ```

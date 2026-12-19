@@ -9,7 +9,7 @@
  * and the one-line description is left to whoever runs it.
  *
  *   node portfolio/scripts/sync-projects.mjs check
- *   node portfolio/scripts/sync-projects.mjs add --dir foo --name "Foo" --desc "..." [--lang JavaScript]
+ *   node portfolio/scripts/sync-projects.mjs add --dir foo --name "Foo" --desc "..." [--cat sales]
  *
  * check exits 0 with {"new":[...]} on stdout, always. No network, no deps.
  */
@@ -25,15 +25,9 @@ const INDEX = join(REPO, 'portfolio', 'index.html');
 /* Directories that are never a project card. portfolio is the site itself. */
 const SKIP = new Set(['portfolio', 'node_modules', 'scripts', 'docs', 'assets']);
 
-/* GitHub Linguist colours, for the dot beside the language name. */
-const COLORS = {
-  JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572A5', HTML: '#e34c26',
-  CSS: '#563d7c', Go: '#00ADD8', Rust: '#dea584', Ruby: '#701516', Java: '#b07219',
-  'C#': '#178600', PHP: '#4F5D95', Shell: '#89e051', Swift: '#F05138',
-  Kotlin: '#A97BFF', Vue: '#41b883', Svelte: '#ff3e00', Jupyter: '#DA5B0B',
-  SQL: '#e38c00', Dart: '#00B4AB', Elixir: '#6e4a7e', 'C++': '#f34b7d',
-};
-
+/* The site stopped showing a language per project, so the Linguist colour
+   table that fed the dot is gone with it. The language is still worked out
+   below, for the weekly run's summary in the Actions tab. */
 const EXT_LANG = {
   '.js': 'JavaScript', '.mjs': 'JavaScript', '.cjs': 'JavaScript', '.jsx': 'JavaScript',
   '.ts': 'TypeScript', '.tsx': 'TypeScript', '.py': 'Python', '.html': 'HTML',
@@ -158,6 +152,33 @@ function toDescription(blurb, limit = 180) {
   return stop > 60 ? cut.slice(0, stop + 1) : `${cut.replace(/[\s,;:-]+$/, '')}...`;
 }
 
+/* ---- categories ---- */
+
+/*
+ * The site groups projects by what the work is for. A wrong guess is visible
+ * and a one-word edit to fix; no guess at all would drop a project into
+ * "Other", which is worse. Keys must match CATEGORIES in portfolio/index.html.
+ */
+const CATEGORY_KEYS = ['sales', 'marketing', 'data', 'ops', 'other'];
+
+const CATEGORY_HINTS = [
+  ['sales',     /\b(deal|pipeline|forecast|quota|opportunit|sales|crm card|win[- ]rate|territor|sdr|ae\b|closing)/i],
+  ['marketing', /\b(campaign|attribution|lead|mql|demand|funnel|ads?|email marketing|nurtur|seo|content)/i],
+  ['data',      /\b(report|dashboard|snapshot|warehouse|etl|analytics|enrich|dataset|sql|bigquery|metric)/i],
+  ['ops',       /\b(workflow|automation|routing|provision|admin|audit|governance|process|onboarding|sync)/i],
+];
+
+/**
+ * Guesses a category from the directory name and the README blurb. Checked in
+ * order, so a project matching both "pipeline" and "report" lands in sales —
+ * the more specific intent wins over the more common vocabulary.
+ */
+function guessCat(dir, blurb) {
+  const hay = `${dir} ${blurb || ''}`;
+  for (const [key, re] of CATEGORY_HINTS) if (re.test(hay)) return key;
+  return 'other';
+}
+
 /* ---- commands ---- */
 
 function check() {
@@ -168,6 +189,7 @@ function check() {
     .map(d => ({
       dir: d,
       lang: guessLang(d),
+      cat: guessCat(d, readmeBlurb(d)),
       readme: readmeBlurb(d),
       hasReadme: readmeBlurb(d) !== null,
     }));
@@ -188,8 +210,14 @@ function autoadd(args) {
   for (const dir of fresh) {
     const desc = toDescription(readmeBlurb(dir))
       || 'No description yet. See the directory for what is there so far.';
-    const entry = { dir, name: titleise(dir), desc, lang: guessLang(dir) };
-    add({ ...entry, lang: entry.lang || undefined, quiet: true });
+    const entry = {
+      dir,
+      name: titleise(dir),
+      desc,
+      cat: guessCat(dir, readmeBlurb(dir)),
+      lang: guessLang(dir),          // reported in the run summary, not carded
+    };
+    add({ ...entry, quiet: true });
     added.push({ ...entry, describedFromReadme: readmeBlurb(dir) !== null });
   }
 
@@ -210,17 +238,14 @@ function add(args) {
     return;
   }
 
-  const lang = args.lang || guessLang(dir) || 'HTML';
+  const cat = args.cat || guessCat(dir, readmeBlurb(dir));
+  if (!CATEGORY_KEYS.includes(cat)) {
+    throw new Error(`unknown category "${cat}". One of: ${CATEGORY_KEYS.join(', ')}`);
+  }
   const q = s => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
-  /* The language dot reads its colour from LANG_COLOR, so make sure it is in there. */
-  if (!new RegExp(`LANG_COLOR[^;]*['"\`]?${lang.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`]?\\s*:`).test(html)) {
-    const color = COLORS[lang] || '#8b8b93';
-    html = html.replace(/const LANG_COLOR = \{/, `const LANG_COLOR = { ${/[^A-Za-z0-9_$]/.test(lang) ? `'${q(lang)}'` : lang}:'${color}',`);
-  }
-
   const entry =
-    `\n  { name:'${q(args.name)}', dir:'${q(dir)}', lang:'${q(lang)}',\n` +
+    `\n  { name:'${q(args.name)}', dir:'${q(dir)}', cat:'${q(cat)}',\n` +
     `    desc:'${q(args.desc)}' },`;
 
   const block = projectsBlock(html);
@@ -229,7 +254,7 @@ function add(args) {
   html = html.slice(0, block.open) + '[' + joined + '\n]' + html.slice(block.close + 1);
 
   writeFileSync(INDEX, html);
-  if (!args.quiet) process.stdout.write(`added ${dir} (${lang})\n`);
+  if (!args.quiet) process.stdout.write(`added ${dir} (${cat})\n`);
 }
 
 /* ---- entry ---- */
@@ -245,7 +270,7 @@ try {
   else if (cmd === 'add') add(args);
   else if (cmd === 'autoadd') autoadd(args);
   else {
-    process.stderr.write('usage: sync-projects.mjs check | autoadd | add --dir D --name N --desc T [--lang L]\n');
+    process.stderr.write(`usage: sync-projects.mjs check | autoadd | add --dir D --name N --desc T [--cat ${CATEGORY_KEYS.join('|')}]\n`);
     process.exit(2);
   }
 } catch (e) {
