@@ -24,13 +24,13 @@ jobs:
     strategy:
       fail-fast: false        # one project's failure shouldn't hide another's
       matrix:
-        # Only projects that have tests. Adding a project here without tests
-        # turns the check red, which is worse than it not being listed:
-        # revops-forecasting-tool declares `jest --coverage` but ships no test
-        # files, so jest exits non-zero on "no tests found".
+        # Only projects that have tests — jest and `node --test` both exit
+        # non-zero on "no tests found", so listing a project before it has any
+        # turns the check red.
         project:
           - deal-inspection/backend
           - forecast-variance-explainer/backend
+          - revops-forecasting-tool/backend
 
     defaults:
       run:
