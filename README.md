@@ -9,6 +9,13 @@ added, won, slipped or shrank — in a note a VP can read on Monday. The
 breakdown reconciles exactly to the headline change. Pairs with the forecasting
 tool below.
 
+### [Deal Inspection](./deal-inspection/)
+Establishes whether a pipeline represents genuine buying intent, deal by deal,
+from evidence already in the CRM. Scores the three of the six inspection
+questions a CRM can honestly answer, reads the logged conversation for the
+other three, and discards any AI verdict whose supporting quote is not found
+verbatim. Read-only, CRM-agnostic behind a one-file adapter, HubSpot first.
+
 ### [RevOps Forecasting Tool](./revops-forecasting-tool/)
 A full-stack revenue operations forecasting tool with HubSpot CRM integration.
 Embeds directly into HubSpot as a CRM Card. Supports weighted pipeline, forecast
